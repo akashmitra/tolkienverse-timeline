@@ -12,13 +12,21 @@ function MonumentMesh({
   accent,
   active,
   hovered,
+  dimmed,
 }: {
   kind: MonumentKind;
   accent: string;
   active: boolean;
   hovered: boolean;
+  dimmed: boolean;
 }) {
-  const emissiveIntensity = active ? 0.9 : hovered ? 0.55 : 0.22;
+  const emissiveIntensity = dimmed
+    ? 0.04
+    : active
+      ? 0.9
+      : hovered
+        ? 0.55
+        : 0.22;
 
   switch (kind) {
     case 'harmonic-rings':
@@ -230,18 +238,34 @@ function MonumentMesh({
 function MonumentItem({ event }: { event: TimelineEvent }) {
   const selectedEventId = useTimelineStore((s) => s.selectedEventId);
   const hoveredEventId = useTimelineStore((s) => s.hoveredEventId);
+  const activeFactionFilter = useTimelineStore((s) => s.activeFactionFilter);
+  const visibleThreads = useTimelineStore((s) => s.visibleThreads);
   const selectEvent = useTimelineStore((s) => s.selectEvent);
   const setHoveredEvent = useTimelineStore((s) => s.setHoveredEvent);
 
   const isSelected = selectedEventId === event.id;
   const isHovered = hoveredEventId === event.id;
+  const matchesFaction =
+    activeFactionFilter === 'all' || event.factions.includes(activeFactionFilter);
+  const inActiveThread = (event.threadIds ?? []).some((tid) =>
+    visibleThreads.includes(tid),
+  );
+  const isDimmed = activeFactionFilter !== 'all' && !matchesFaction && !isSelected;
 
   const worldPos = useMemo(() => getEventWorldPosition(event), [event]);
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame(({ clock }, delta) => {
     if (!groupRef.current) return;
-    const targetScale = isSelected ? 1.24 : isHovered ? 1.14 : 1.0;
+    const targetScale = isSelected
+      ? 1.24
+      : isHovered
+        ? 1.14
+        : isDimmed
+          ? 0.78
+          : activeFactionFilter !== 'all' && matchesFaction
+            ? 1.12
+            : 1.0;
     const s = THREE.MathUtils.lerp(groupRef.current.scale.x, targetScale, 1 - Math.exp(-delta * 10));
     groupRef.current.scale.setScalar(s);
 
@@ -286,11 +310,19 @@ function MonumentItem({ event }: { event: TimelineEvent }) {
 
       {/* Halo ring */}
       <mesh position={[0, 0.26, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.64, isSelected ? 0.88 : 0.75, 24]} />
+        <ringGeometry args={[0.64, isSelected || inActiveThread ? 0.88 : 0.75, 24]} />
         <meshBasicMaterial
           color={event.accentColor}
           transparent
-          opacity={isSelected ? 0.92 : isHovered ? 0.7 : 0.28}
+          opacity={
+            isDimmed
+              ? 0.08
+              : isSelected
+                ? 0.92
+                : isHovered || inActiveThread
+                  ? 0.72
+                  : 0.28
+          }
         />
       </mesh>
 
@@ -312,6 +344,7 @@ function MonumentItem({ event }: { event: TimelineEvent }) {
         accent={event.accentColor}
         active={isSelected}
         hovered={isHovered}
+        dimmed={isDimmed}
       />
 
       {/* Tooltip label on hover or selection */}

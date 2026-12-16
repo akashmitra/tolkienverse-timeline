@@ -49,3 +49,11 @@
 - **Status:** Accepted
 - **Context:** Tolkien's Valian Years (Years of the Lamps & Trees) have two scholarly conversion ratios in *History of Middle-earth* (~9.582 Sun Years in *Morgoth's Ring* / late Annals vs. ~10 in earlier writings).
 - **Decision:** Display canonical `V.Y.` labels primarily for Lamps/Trees events and provide the standard ~9.582× Sun-Year approximation note in UI metadata/tooltips.
+
+---
+
+## ADR-007: Zero-Dependency Web Audio Procedural Soundscape
+- **Date:** 2026-12-16
+- **Status:** Accepted
+- **Context:** Ambient audio enriches each Age's atmosphere without bundling multi-megabyte MP3 assets or hitting network/licensing friction.
+- **Decision:** Synthesize harmonic pad oscillators, filtered wind/sea noise buffers, and periodic chime scales natively via `AudioContext` in `src/audio/AmbientEngine.ts`, strictly initialized on explicit user toggle to satisfy browser autoplay policies.
