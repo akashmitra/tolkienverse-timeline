@@ -4,12 +4,25 @@ import { AtmosphericSky } from './AtmosphericSky';
 import { BridgeConnector } from './BridgeConnector';
 import { CameraRig } from './CameraRig';
 import { EventMonuments } from './EventMonuments';
+import { MistLayers } from './MistLayers';
+import { PostProcessingEffects } from './PostProcessingEffects';
 import { TerraceIsland } from './TerraceIsland';
 
 export function WorldCanvas() {
   return (
     <div style={{ position: 'absolute', inset: 0 }}>
-      <Canvas shadows dpr={[1, 2]} gl={{ antialias: true }}>
+      <Canvas
+        shadows
+        orthographic
+        camera={{
+          zoom: 26,
+          near: -250,
+          far: 500,
+          position: [-20.4, 44.05, -9.1],
+        }}
+        dpr={[1, 2]}
+        gl={{ antialias: true }}
+      >
         <CameraRig />
         <AtmosphericSky />
         <group>
@@ -17,8 +30,10 @@ export function WorldCanvas() {
             <TerraceIsland key={age.id} age={age} />
           ))}
           <BridgeConnector />
+          <MistLayers />
           <EventMonuments />
         </group>
+        <PostProcessingEffects />
       </Canvas>
       <div
         className="canvas-vignette"

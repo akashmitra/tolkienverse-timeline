@@ -1,30 +1,23 @@
 # Agent Handoff — Current Project State
 
 **Last Updated:** 2026-12-16  
-**Current Phase:** Phase 1 Complete — Ready for Phase 2 (Painterly Atmosphere, Sculpted 3D Landmarks & Cataclysm Transitions)
+**Current Phase:** Phase 2 Complete — Ready for Phase 3 (Threads of Fate, Deep Lore Exploration & Search)
 
 ---
 
-## What Has Been Done (Phase 1)
-- Created `AGENTS.md` and `.aidlc/` documentation (`plan.md`, `architecture.md`, `decisions.md`, `lessons_learnt.md`, `handoff.md`).
-- Scaffolded Vite + React 18 + TypeScript + Three.js (`@react-three/fiber`, `@react-three/drei`, `zustand`, `lucide-react`, `vitest`).
-- Authored 34 interconnected Tolkien lore milestones across all 7 Ages in [src/data/](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/data/events.ts).
-- Built the 3D isometric world in [src/scene/](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/WorldCanvas.tsx):
-  - `CameraRig` (orthographic isometric camera following a Catmull-Rom spline with scroll scrub, zoom, and bounded drag-orbit).
-  - `TerraceIsland` (7 stepped floating terraces with Age-specific features including the 5-pointed Star of Númenor, Thangorodrim, Misty Mountains, Almaren, and Grey Havens).
-  - `BridgeConnector` (6 thematic connecting bridges/chasms between Ages).
-  - `EventMonuments` (34 interactive 3D milestone sculptures with selection beacons and hover tooltips).
-  - `AtmosphericSky` (smoothly lerped sky dome shader, fog, lighting, and particles synced to active Age + theme).
-- Built the dual-theme HUD in [src/components/](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/components/TopBar.tsx) and [src/styles/themes.css](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/styles/themes.css):
-  - **Dark Mode:** Obsidian & Burnished Gold.
-  - **Light Mode:** Red Book of Westmarch (Illuminated Parchment & Ink).
-  - `TopBar`, `TimelineScrubber`, and `LoreDrawer` (with causal jump links and `←`/`→` stepping).
+## What Has Been Done (Phase 1 + Phase 2)
+- **Phase 1:** Scaffolded Vite + React 18 + TypeScript + Three.js (`@react-three/fiber`, `@react-three/drei`, `zustand`, `lucide-react`, `vitest`), authored 34 interconnected Tolkien lore milestones across 7 Ages, built the 7 stepped isometric terraces, spline camera rig, and dual-theme HUD (**Obsidian & Gold** / **Red Book Parchment & Ink**).
+- **Phase 2:**
+  - Installed `@react-three/postprocessing@2.16.3` & `postprocessing@6.36.4` and added theme-tuned `<Bloom>` & `<Vignette>` in [src/scene/PostProcessingEffects.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/PostProcessingEffects.tsx).
+  - Created painterly cel/grain shaders plus animated GLSL stylized water, volcanic magma, and drifting mist shaders in [src/scene/shaders/painterlyShaders.ts](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/shaders/painterlyShaders.ts) and [src/scene/MistLayers.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/MistLayers.tsx).
+  - Sculpted iconic Age landmarks and dynamic cataclysm transformations in [src/scene/AgeLandmarks.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/AgeLandmarks.tsx) driven by [src/data/worldState.ts](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/data/worldState.ts) (Lamps shattering, Two Trees darkening, Western Beleriand sinking, Númenor submerging, Barad-dûr falling) with a `Dynamic` / `Unmarred` toggle in [src/components/TopBar.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/components/TopBar.tsx).
+  - Fixed frame-0 orthographic `<EffectComposer>` initialization in [src/scene/WorldCanvas.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/WorldCanvas.tsx) and added LoreDrawer-aware camera centering in [src/scene/CameraRig.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/scene/CameraRig.tsx).
 
-## Verification Results (Phase 1)
+## Verification Results (Phase 2)
 - `npm run typecheck`: Passed (0 errors).
-- `npm test`: Passed (2 test files, 9/9 tests passing).
+- `npm test`: Passed (3 test files, 13/13 tests passing).
 - `npm run build`: Passed (`tsc -b && vite build`).
-- **Live Browser Check:** Verified on `http://localhost:5173/` at `1440×900` across Timeless Halls, First Age, Second Age (Star of Númenor), and both Obsidian (Dark) & Parchment (Light) themes with 0 console errors.
+- **Live Browser Check:** Verified on `http://localhost:5173/` at `1440×900` with 0 console/shader errors across initial Timeless Halls load, Two Trees glow, Third Age landmarks + LoreDrawer framing, Númenor Submerged ↔ Unmarred Golden Age toggle, and Obsidian/Parchment modes.
 
 ## How to Run & Verify
 ```powershell
@@ -34,8 +27,8 @@ npm test          # Run Vitest unit & data-integrity tests
 npm run build     # Production bundle check
 ```
 
-## Next Immediate Steps (Phase 2)
-1. Install `@react-three/postprocessing` (check peer compatibility with R3F v8) for subtle bloom & vignette.
-2. Add custom GLSL painterly terrain shaders, animated stylized sea/magma/starfield shaders, and drifting mist planes between terraces (`src/scene/shaders/`).
-3. Upgrade landmark vignettes (Two Trees Telperion & Laurelin, Flame Imperishable, Twin Lamps, Orthanc, Minas Tirith, Barad-dûr, White Ship).
-4. Implement **Dynamic World-State Transformations** (Lamps shattering, Trees darkening, western Beleriand sinking, Númenor submerging, Barad-dûr falling).
+## Next Immediate Steps (Phase 3)
+1. Render toggleable glowing 3D **Threads of Fate** ribbons (`ThreadsOfFate.tsx`) across monuments & terraces (`Silmarils`, `Rings of Power`, `Narsil → Andúril`).
+2. Add **Faction filter pills** (`Valar`, `Elves`, `Men`, `Dwarves`, `Hobbits`, `Shadow`) that highlight matching monuments and dim non-matching ones.
+3. Add **Instant Search** (`Ctrl+K` / `/`) across events, characters, and locations with direct camera flight.
+4. Add interactive Valian Year ↔ Years of the Sun calendar converter tooltip.

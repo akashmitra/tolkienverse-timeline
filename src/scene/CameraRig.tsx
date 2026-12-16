@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { OrthographicCamera } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTimelineStore } from '../store/timelineStore';
@@ -8,18 +7,21 @@ import { sampleTimelinePosition } from './timelineSpline';
 const BASE_DISTANCE = 44;
 const BASE_YAW = Math.PI / 4; // 45° isometric azimuth
 const BASE_PITCH = 0.6154797; // ~35.264° classic isometric elevation
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
 
 export function CameraRig() {
-  const cameraRef = useRef<THREE.OrthographicCamera>(null);
-  const { gl } = useThree();
+  const { gl, camera, size } = useThree();
 
   const currentProgress = useRef(useTimelineStore.getState().timelineProgress);
   const currentZoom = useRef(useTimelineStore.getState().zoomLevel);
   const currentYaw = useRef(0);
   const currentPitch = useRef(0);
+  const currentDrawerShift = useRef(0);
 
   const focalPoint = useRef(new THREE.Vector3());
   const camOffset = useRef(new THREE.Vector3());
+  const viewDir = useRef(new THREE.Vector3());
+  const screenRight = useRef(new THREE.Vector3());
 
   // Pointer drag orbit + scroll timeline scrubbing
   useEffect(() => {
@@ -81,8 +83,8 @@ export function CameraRig() {
   }, [gl]);
 
   useFrame((_, delta) => {
-    const cam = cameraRef.current;
-    if (!cam) return;
+    const ortho = camera as THREE.OrthographicCamera;
+    if (!ortho || !('isOrthographicCamera' in ortho)) return;
 
     const state = useTimelineStore.getState();
     const dampLambda = 6.5;
@@ -112,6 +114,16 @@ export function CameraRig() {
       delta,
     );
 
+    // Shift focal point slightly right in screen space when LoreDrawer is open on wide screens
+    const targetDrawerShift =
+      state.selectedEventId && size.width >= 960 ? 3.8 : 0;
+    currentDrawerShift.current = THREE.MathUtils.damp(
+      currentDrawerShift.current,
+      targetDrawerShift,
+      6.5,
+      delta,
+    );
+
     sampleTimelinePosition(currentProgress.current, focalPoint.current);
 
     const yaw = BASE_YAW + currentYaw.current;
@@ -124,23 +136,20 @@ export function CameraRig() {
       Math.cos(yaw) * cosPitch * BASE_DISTANCE,
     );
 
-    cam.position.copy(focalPoint.current).add(camOffset.current);
-    cam.lookAt(focalPoint.current);
+    if (currentDrawerShift.current > 0.01) {
+      viewDir.current.copy(camOffset.current).negate().normalize();
+      screenRight.current.crossVectors(viewDir.current, WORLD_UP).normalize();
+      focalPoint.current.addScaledVector(screenRight.current, currentDrawerShift.current);
+    }
 
-    if (Math.abs(cam.zoom - currentZoom.current) > 0.005) {
-      cam.zoom = currentZoom.current;
-      cam.updateProjectionMatrix();
+    ortho.position.copy(focalPoint.current).add(camOffset.current);
+    ortho.lookAt(focalPoint.current);
+
+    if (Math.abs(ortho.zoom - currentZoom.current) > 0.005) {
+      ortho.zoom = currentZoom.current;
+      ortho.updateProjectionMatrix();
     }
   });
 
-  return (
-    <OrthographicCamera
-      ref={cameraRef}
-      makeDefault
-      zoom={26}
-      near={-250}
-      far={500}
-      position={[-14, 42, -4]}
-    />
-  );
+  return null;
 }

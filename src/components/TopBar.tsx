@@ -1,12 +1,14 @@
-import { Compass, Moon, RotateCcw, Sun, ZoomIn, ZoomOut } from 'lucide-react';
+import { Compass, Flame, Moon, RotateCcw, Sparkles, Sun, ZoomIn, ZoomOut } from 'lucide-react';
 import { AGES, AGE_BY_ID } from '../data/ages';
 import { useTimelineStore } from '../store/timelineStore';
 
 export function TopBar() {
   const activeAgeId = useTimelineStore((s) => s.activeAgeId);
   const theme = useTimelineStore((s) => s.theme);
+  const worldStateMode = useTimelineStore((s) => s.worldStateMode);
   const jumpToAge = useTimelineStore((s) => s.jumpToAge);
   const toggleTheme = useTimelineStore((s) => s.toggleTheme);
+  const toggleWorldStateMode = useTimelineStore((s) => s.toggleWorldStateMode);
   const adjustZoom = useTimelineStore((s) => s.adjustZoom);
   const resetCameraView = useTimelineStore((s) => s.resetCameraView);
 
@@ -43,6 +45,26 @@ export function TopBar() {
       </nav>
 
       <div className="topbar-actions">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={toggleWorldStateMode}
+          title={
+            worldStateMode === 'dynamic'
+              ? 'World State: Dynamic Cataclysms (click to view Unmarred Arda)'
+              : 'World State: Unmarred Golden Age (click to restore Dynamic Cataclysms)'
+          }
+          aria-label="Toggle world state mode"
+          style={{
+            borderColor:
+              worldStateMode === 'golden-age' ? 'var(--border-strong)' : undefined,
+            color:
+              worldStateMode === 'golden-age' ? 'var(--accent-primary)' : undefined,
+          }}
+        >
+          {worldStateMode === 'dynamic' ? <Flame size={14} /> : <Sparkles size={14} />}
+          <span>{worldStateMode === 'dynamic' ? 'Dynamic' : 'Unmarred'}</span>
+        </button>
         <button
           type="button"
           className="icon-btn"

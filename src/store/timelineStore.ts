@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { AGE_BY_ID, getAgeForProgress } from '../data/ages';
 import { EVENT_BY_ID, TIMELINE_EVENTS } from '../data/events';
 import type { AgeId, ThemeMode } from '../data/types';
+import type { WorldStateMode } from '../data/worldState';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -32,6 +33,7 @@ export interface TimelineState {
   selectedEventId: string | null;
   hoveredEventId: string | null;
   theme: ThemeMode;
+  worldStateMode: WorldStateMode;
   zoomLevel: number;
   orbitOffset: { yaw: number; pitch: number };
 
@@ -43,6 +45,8 @@ export interface TimelineState {
   setHoveredEvent: (eventId: string | null) => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
+  toggleWorldStateMode: () => void;
+  setWorldStateMode: (mode: WorldStateMode) => void;
   setZoomLevel: (zoom: number) => void;
   adjustZoom: (delta: number) => void;
   setOrbitOffset: (yaw: number, pitch: number) => void;
@@ -58,6 +62,7 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
   selectedEventId: TIMELINE_EVENTS[0].id,
   hoveredEventId: null,
   theme: initialTheme,
+  worldStateMode: 'dynamic',
   zoomLevel: 26,
   orbitOffset: { yaw: 0, pitch: 0 },
 
@@ -146,6 +151,14 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     applyThemeToDom(theme);
     set({ theme });
   },
+
+  toggleWorldStateMode: () => {
+    const next: WorldStateMode =
+      get().worldStateMode === 'dynamic' ? 'golden-age' : 'dynamic';
+    set({ worldStateMode: next });
+  },
+
+  setWorldStateMode: (mode) => set({ worldStateMode: mode }),
 
   setZoomLevel: (zoom) => set({ zoomLevel: clamp(zoom, 15, 52) }),
 

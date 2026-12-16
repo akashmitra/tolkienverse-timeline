@@ -37,21 +37,21 @@
 ---
 
 ## Phase 2 — Painterly Atmosphere, Sculpted 3D Landmarks & Cataclysm Transitions
-**Status:** `pending`
+**Status:** `done`
 
 ### Deliverables
-- [ ] Custom GLSL painterly shaders (`toon/stepped gradient` + parchment/watercolor grain + subtle rim lighting) for terrain and islands.
-- [ ] Animated custom shaders for stylized water (Belegaer/Númenor strait), magma (Mount Doom/Thangorodrim), and cosmic starfield/harmonic filaments (Timeless Halls).
-- [ ] Drifting layered mist/cloud planes floating between stepped terrace elevations.
-- [ ] `@react-three/postprocessing` subtle bloom & vignette tuned for both Light and Dark themes.
-- [ ] Bespoke procedural 3D miniature landmark vignettes per Age & milestone (Flame Imperishable, Twin Lamps Illuin & Ormal, Telperion & Laurelin, Thangorodrim, Gondolin spires, 5-pointed Star of Númenor, Orthanc, Minas Tirith tiers, Barad-dûr + Eye, Mount Doom, Grey Havens White Ship).
-- [ ] **Dynamic World-State Transformations** tied to timeline progress (and inspectable via world-state indicator):
-  - Lamps lit → shattered darkness
+- [x] Custom GLSL painterly shaders (`toon/stepped gradient` + parchment/watercolor grain) for terrain and islands (`src/scene/shaders/painterlyShaders.ts`).
+- [x] Animated custom shaders for stylized water (Almaren, Sirion, Sundering Sea, Grey Havens) and magma (Mount Doom, Thangorodrim, Lamp fissures).
+- [x] Drifting layered mist/cloud planes floating between stepped terrace elevations (`src/scene/MistLayers.tsx`).
+- [x] `@react-three/postprocessing` subtle bloom & vignette tuned for both Light and Dark themes (`src/scene/PostProcessingEffects.tsx`).
+- [x] Bespoke procedural 3D miniature landmark vignettes per Age & milestone (`src/scene/AgeLandmarks.tsx`: Flame Imperishable, Twin Lamps Illuin & Ormal, Telperion & Laurelin, Thangorodrim, Gondolin spires, 5-pointed Star of Númenor, Orthanc, Minas Tirith tiers, Barad-dûr + Eye, Mount Doom, Grey Havens White Ship & Straight Road).
+- [x] **Dynamic World-State Transformations** tied to timeline progress and toggleable via TopBar (`Dynamic` / `Unmarred`):
+  - Lamps lit → shattered darkness + magma fissures
   - Two Trees glowing silver/gold → darkened by Ungoliant
   - Western Beleriand intact → fractured & sunken after War of Wrath
   - Númenor intact → submerged beneath wave surge at the Downfall
-  - Barad-dûr standing → crumbled at end of Third Age
-- [ ] Phase 2 tests & browser verification.
+  - Barad-dûr standing → crumbled & Eye extinguished at end of Third Age
+- [x] Phase 2 tests (`worldState.test.ts`, `timelineStore.test.ts`) & browser verification.
 
 ---
 

@@ -51,4 +51,12 @@ describe('Timeline Zustand Store', () => {
     useTimelineStore.getState().toggleTheme();
     expect(useTimelineStore.getState().theme).toBe('dark');
   });
+
+  it('toggles worldStateMode between dynamic and golden-age', () => {
+    expect(useTimelineStore.getState().worldStateMode).toBe('dynamic');
+    useTimelineStore.getState().toggleWorldStateMode();
+    expect(useTimelineStore.getState().worldStateMode).toBe('golden-age');
+    useTimelineStore.getState().toggleWorldStateMode();
+    expect(useTimelineStore.getState().worldStateMode).toBe('dynamic');
+  });
 });
