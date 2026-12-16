@@ -1,4 +1,17 @@
-import { Compass, Flame, Moon, RotateCcw, Sparkles, Sun, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  Compass,
+  Flame,
+  HelpCircle,
+  Moon,
+  RotateCcw,
+  Search,
+  Sparkles,
+  Sun,
+  Volume2,
+  VolumeX,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
 import { AGES, AGE_BY_ID } from '../data/ages';
 import { useTimelineStore } from '../store/timelineStore';
 
@@ -6,9 +19,15 @@ export function TopBar() {
   const activeAgeId = useTimelineStore((s) => s.activeAgeId);
   const theme = useTimelineStore((s) => s.theme);
   const worldStateMode = useTimelineStore((s) => s.worldStateMode);
+  const audioEnabled = useTimelineStore((s) => s.audioEnabled);
+  const audioVolume = useTimelineStore((s) => s.audioVolume);
   const jumpToAge = useTimelineStore((s) => s.jumpToAge);
   const toggleTheme = useTimelineStore((s) => s.toggleTheme);
   const toggleWorldStateMode = useTimelineStore((s) => s.toggleWorldStateMode);
+  const openSearch = useTimelineStore((s) => s.openSearch);
+  const toggleAudio = useTimelineStore((s) => s.toggleAudio);
+  const setAudioVolume = useTimelineStore((s) => s.setAudioVolume);
+  const openHint = useTimelineStore((s) => s.openHint);
   const adjustZoom = useTimelineStore((s) => s.adjustZoom);
   const resetCameraView = useTimelineStore((s) => s.resetCameraView);
 
@@ -45,6 +64,15 @@ export function TopBar() {
       </nav>
 
       <div className="topbar-actions">
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={openSearch}
+          title="Search milestones, figures, and places (Ctrl+K or /)"
+          aria-label="Open lore search"
+        >
+          <Search size={14} />
+        </button>
         <button
           type="button"
           className="icon-btn"
@@ -91,6 +119,48 @@ export function TopBar() {
           aria-label="Reset camera angle"
         >
           <RotateCcw size={14} />
+        </button>
+        <div className="audio-control">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleAudio}
+            title={audioEnabled ? 'Mute ambient soundscape' : 'Enable procedural Age soundscape'}
+            aria-label={audioEnabled ? 'Mute ambient soundscape' : 'Enable ambient soundscape'}
+            style={{
+              borderColor: audioEnabled ? 'var(--border-strong)' : undefined,
+              color: audioEnabled ? 'var(--accent-primary)' : undefined,
+            }}
+          >
+            {audioEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+          </button>
+          {audioEnabled && (
+            <div className="audio-popover">
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={audioVolume}
+                onChange={(e) => setAudioVolume(Number.parseFloat(e.target.value))}
+                className="audio-slider"
+                aria-label="Ambient volume"
+                title={`Ambient volume: ${Math.round(audioVolume * 100)}%`}
+              />
+              <span style={{ fontSize: 11, color: 'var(--text-secondary)', minWidth: 28 }}>
+                {Math.round(audioVolume * 100)}%
+              </span>
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={openHint}
+          title="Navigation & controls guide"
+          aria-label="Open navigation guide"
+        >
+          <HelpCircle size={14} />
         </button>
         <button
           type="button"

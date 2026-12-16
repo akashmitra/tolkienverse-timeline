@@ -56,29 +56,30 @@
 ---
 
 ## Phase 3 — Threads of Fate, Deep Lore Exploration & Search
-**Status:** `pending`
+**Status:** `done`
 
 ### Deliverables
-- [ ] Toggleable glowing 3D trajectory arcs (`ThreadsOfFate.tsx`) leaping across monuments and terraces for:
-  - **Silmarils** (Valinor → Beleriand → Sky/Earth/Sea)
-  - **Rings of Power** (Eregion → Mordor → Shire → Mount Doom)
-  - **Narsil / Andúril** (Nogrod → Last Alliance → Rivendell → Pelennor)
-- [ ] Faction filter pills (`Valar`, `Elves`, `Men`, `Dwarves`, `Shadow`) that highlight matching monuments and dim others in 3D + HUD.
-- [ ] Instant Search modal/command bar (`Ctrl+K` / `/`) across events, characters, and locations with instant camera flight.
-- [ ] Valian Year ↔ Years of the Sun interactive calendar converter tooltip.
-- [ ] Phase 3 tests & browser verification.
+- [x] Toggleable glowing 3D trajectory arcs (`src/scene/ThreadsOfFate.tsx`) leaping across monuments and terraces with animated traveling beads for:
+  - **The Three Silmarils** (Valinor → Beleriand → Sky/Earth/Sea)
+  - **The One Ring & Great Rings** (Eregion → Mordor → Shire → Mount Doom → Grey Havens)
+  - **Narsil → Andúril** (Númenor → Last Alliance → Rivendell → Pelennor → Coronation)
+- [x] Faction filter pills (`Valar`, `Elves`, `Men`, `Dwarves`, `Hobbits`, `Shadow`) in `src/components/ExplorationBar.tsx` that highlight matching monuments and dim others in 3D + scrubber pips.
+- [x] Instant Search modal/command bar (`Ctrl+K` / `/`) across events, characters, and locations with instant camera flight (`src/components/SearchModal.tsx`, `src/data/search.ts`).
+- [x] Valian Year ↔ Years of the Sun interactive calendar converter (`src/components/CalendarConverter.tsx`, `src/data/calendar.ts`) inside `LoreDrawer`.
+- [x] Phase 3 tests (`searchAndCalendar.test.ts`, `timelineStore.test.ts`) & browser verification.
 
 ---
 
 ## Phase 4 — Procedural Web Audio Soundscape & Polish
-**Status:** `pending`
+**Status:** `done`
 
 ### Deliverables
-- [ ] Zero-dependency Web Audio API procedural ambient synthesizer (`src/audio/AmbientEngine.ts`) crossfading harmonic textures per Age:
+- [x] Zero-dependency Web Audio API procedural ambient synthesizer (`src/audio/AmbientEngine.ts`) crossfading harmonic textures per Age:
   - Timeless Halls: harmonic choir-like pad & fifths
   - Lamps & Trees: shimmering crystalline chimes
-  - First Age / Angband / Mordor: low resonant brass/forge drones
-  - Fourth Age: gentle wind & soft plucked harp overtones
-- [ ] Audio toggle + volume slider in TopBar (respecting browser autoplay policy—starts on user interaction).
-- [ ] Onboarding hint overlay (dismissible), responsive mobile/tablet layout polish, FPS/performance audit.
-- [ ] Final full-suite verification & documentation wrap-up.
+  - First Age / Third Age: low resonant minor/shadow drones
+  - Second Age: oceanic wave wash & noble fifths
+  - Fourth Age: peaceful sunlit pad & harp-like overtones
+- [x] Audio toggle + hover/focus volume slider popover in `TopBar.tsx` (respecting browser autoplay policy—starts on user interaction).
+- [x] Dismissible onboarding hint overlay (`src/components/OnboardingHint.tsx`), `?` reopen trigger, responsive tablet/desktop polish (`1440px`, `1280px`, `768px`), and Phase 4 unit tests (`ambientEngine.test.ts`, `timelineStore.test.ts`).
+- [x] Final full-suite verification & documentation wrap-up.

@@ -7,6 +7,7 @@ import { EventMonuments } from './EventMonuments';
 import { MistLayers } from './MistLayers';
 import { PostProcessingEffects } from './PostProcessingEffects';
 import { TerraceIsland } from './TerraceIsland';
+import { ThreadsOfFate } from './ThreadsOfFate';
 
 export function WorldCanvas() {
   return (
@@ -31,6 +32,7 @@ export function WorldCanvas() {
           ))}
           <BridgeConnector />
           <MistLayers />
+          <ThreadsOfFate />
           <EventMonuments />
         </group>
         <PostProcessingEffects />

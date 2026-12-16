@@ -1,7 +1,11 @@
-import { ArrowLeft, ArrowRight, Calendar, MapPin, Sparkles, Users, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, ChevronDown, ChevronUp, GitBranch, MapPin, Sparkles, Users, X } from 'lucide-react';
+import { useState } from 'react';
 import { AGE_BY_ID } from '../data/ages';
+import { parseNumericValianYear } from '../data/calendar';
 import { EVENT_BY_ID, TIMELINE_EVENTS } from '../data/events';
+import { FATE_THREADS } from '../data/threads';
 import { useTimelineStore } from '../store/timelineStore';
+import { CalendarConverter } from './CalendarConverter';
 
 const FACTION_LABELS: Record<string, string> = {
   valar: 'Valar & Ainur',
@@ -13,8 +17,12 @@ const FACTION_LABELS: Record<string, string> = {
 };
 
 export function LoreDrawer() {
+  const [showConverter, setShowConverter] = useState(false);
+
   const selectedEventId = useTimelineStore((s) => s.selectedEventId);
+  const visibleThreads = useTimelineStore((s) => s.visibleThreads);
   const selectEvent = useTimelineStore((s) => s.selectEvent);
+  const toggleThread = useTimelineStore((s) => s.toggleThread);
   const stepEvent = useTimelineStore((s) => s.stepEvent);
 
   if (!selectedEventId) return null;
@@ -23,6 +31,9 @@ export function LoreDrawer() {
 
   const age = AGE_BY_ID[event.ageId];
   const eventIndex = TIMELINE_EVENTS.findIndex((e) => e.id === event.id);
+  const isValianEra =
+    event.ageId === 'years-of-lamps' || event.ageId === 'years-of-trees' || Boolean(event.valianNote);
+  const parsedValian = parseNumericValianYear(event.displayDate);
 
   return (
     <aside className="lore-drawer hud-panel" aria-label="Milestone Lore Chronicle">
@@ -63,6 +74,24 @@ export function LoreDrawer() {
           </div>
         )}
 
+        {isValianEra && (
+          <div>
+            <button
+              type="button"
+              className="causal-btn"
+              onClick={() => setShowConverter((v) => !v)}
+              style={{ fontSize: 11.5 }}
+            >
+              <Calendar size={11} />
+              <span>Valian ↔ Sun Year Converter</span>
+              {showConverter ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
+            {showConverter && (
+              <CalendarConverter initialValianYear={parsedValian} />
+            )}
+          </div>
+        )}
+
         <p className="lore-summary">{event.summary}</p>
         <p className="lore-detail">{event.loreDetail}</p>
 
@@ -95,6 +124,37 @@ export function LoreDrawer() {
             ))}
           </div>
         </div>
+
+        {event.threadIds && event.threadIds.length > 0 && (
+          <div>
+            <div className="lore-section-label">
+              <GitBranch size={11} style={{ verticalAlign: '-1px', marginRight: 5 }} />
+              Threads of Fate
+            </div>
+            <div className="causal-links">
+              {event.threadIds.map((tid) => {
+                const thread = FATE_THREADS.find((t) => t.id === tid);
+                if (!thread) return null;
+                const active = visibleThreads.includes(tid);
+                return (
+                  <button
+                    key={tid}
+                    type="button"
+                    className={`filter-pill ${active ? 'active' : ''}`}
+                    onClick={() => toggleThread(tid)}
+                    title="Toggle 3D trajectory ribbon"
+                  >
+                    <span
+                      className="thread-dot"
+                      style={{ backgroundColor: thread.color }}
+                    />
+                    <span>{thread.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {event.causedBy && event.causedBy.length > 0 && (
           <div>

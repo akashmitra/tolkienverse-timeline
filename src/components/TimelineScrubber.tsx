@@ -23,6 +23,8 @@ export function TimelineScrubber() {
   const selectedEventId = useTimelineStore((s) => s.selectedEventId);
   const hoveredEventId = useTimelineStore((s) => s.hoveredEventId);
   const worldStateMode = useTimelineStore((s) => s.worldStateMode);
+  const activeFactionFilter = useTimelineStore((s) => s.activeFactionFilter);
+  const visibleThreads = useTimelineStore((s) => s.visibleThreads);
   const setProgress = useTimelineStore((s) => s.setProgress);
   const selectEvent = useTimelineStore((s) => s.selectEvent);
   const setHoveredEvent = useTimelineStore((s) => s.setHoveredEvent);
@@ -100,12 +102,18 @@ export function TimelineScrubber() {
 
         {TIMELINE_EVENTS.map((ev) => {
           const isActive = ev.id === selectedEventId || ev.id === hoveredEventId;
+          const matchesFaction =
+            activeFactionFilter === 'all' || ev.factions.includes(activeFactionFilter);
+          const onThread = (ev.threadIds ?? []).some((tid) => visibleThreads.includes(tid));
           return (
             <button
               key={ev.id}
               type="button"
-              className={`scrubber-pip ${isActive ? 'active' : ''}`}
-              style={{ left: `${ev.timelineProgress * 100}%` }}
+              className={`scrubber-pip ${isActive ? 'active' : ''} ${onThread ? 'on-thread' : ''}`}
+              style={{
+                left: `${ev.timelineProgress * 100}%`,
+                opacity: matchesFaction || isActive ? 1 : 0.25,
+              }}
               title={`${ev.displayDate}: ${ev.title}`}
               aria-label={`${ev.displayDate}: ${ev.title}`}
               onPointerDown={(e) => e.stopPropagation()}
