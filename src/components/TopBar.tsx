@@ -42,7 +42,7 @@ export function TopBar() {
           <span>Arda Chronicles</span>
         </h1>
         <div className="brand-subtitle">
-          <span>{isCover ? 'Red Book of Westmarch' : activeAge.name}</span>
+          <span>{isCover ? 'Illustrated Chronicle' : activeAge.name}</span>
           <span>·</span>
           <span className="brand-span">{isCover ? 'Seven Ages' : activeAge.spanLabel}</span>
         </div>

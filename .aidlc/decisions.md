@@ -107,3 +107,42 @@
 - **Context:** Keeping the `TimeNav` track permanently open consumed ~`222px` vertically, squeezing plates and prose on laptop/tablet/PWA screens while still leaving the 3 staggered flag lanes tight.
 - **Decision:** Default `isTimeNavOpen` to `false` (showing only the compact toolbar + a `2px` Age-tinted progress hairline at the bottom). Opening via the `Timeline` button or `T` shortcut smoothly expands a taller **`236px`** track (`28px` thumbnails, taller stems/lanes, roomier cards) and reveals scale, filter, and zoom controls. Selecting an event flag keeps the timeline open until manually collapsed.
 - **Consequences:** Unobstructed reading view by default (`calc(100dvh - 122px)` copy column), much clearer chronology navigation when expanded, and predictable browsing without jumpy auto-collapsing.
+
+---
+
+## ADR-013: Howard Shore–Inspired Procedural Orchestral Web Audio Engine
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** The original `AmbientEngine` played a single static 3-oscillator chord, loud brown-noise wind, and a bare sine wave stepping mechanically through a 3–4 note scale. The user asked for richer music inspired by Howard Shore's Middle-earth orchestral palette while preserving zero-dependency procedural audio (no external MP3s or copyrighted melodies).
+- **Decision:** Separate musical score data (`src/audio/scores.ts`) from the synthesizer (`src/audio/AmbientEngine.ts`). Compose 7 original modal 4-chord progressions with distinct instrumentation weights, tempos, vowel-formant choir frequencies, flute/whistle leitmotif phrases, and solemn French horn calls. Route all voices through stereo panning, a lush procedural `3.6s` stone-hall `ConvolverNode` reverb, and a gentle master `DynamicsCompressorNode`.
+- **Consequences:** Expressive, breathing film-score atmosphere tailored to each Age in only ~`3.5 kB` gzipped with zero audio downloads and 100% original compositions.
+
+---
+
+## ADR-014: Shift from Synth-Pad Orchestra to Acoustic Chamber Physical Modeling
+- **Date:** 2026-12-21
+- **Status:** Accepted (supersedes synthesis architecture of ADR-013 while retaining `src/audio/scores.ts`)
+- **Context:** The user preferred less electronic/Monument Valley–style pad wash and more genuine **string instrument and flute** timbres, choosing zero-dependency physical modeling (Option B) over external CC0 audio samples.
+- **Decision:** Remove sustained synth pads, vowel-formant choir, synthetic wind hiss, and the `3.6s` cavernous reverb. Replace with an intimate chamber ensemble seated in a short `1.15s` wooden room:
+  - Karplus-Strong plucked Celtic harp/lute (`synthesizePluckedStringSamples`, cached per note, warm soundboard EQ).
+  - Bowed solo cello & viola notes (no frozen drones) sculpted with woody body peaking resonances, subtle bow-rosin friction onsets, legato glides, delayed vibrato, and cello pizzicato in somber Ages.
+  - Wooden flute / Irish low-whistle phrases with hollow bore harmonics, air-jet chiff + gentle steady breath, subtle lip scoop, and natural resting silences.
+- **Consequences:** Far warmer, woodier, and more organic chamber-music soundscape with zero bundled audio files.
+
+---
+
+## ADR-015: Soft, Mellow, Minimal Reading Score (Zero Sawtooths)
+- **Date:** 2026-12-21
+- **Status:** Accepted (refines ADR-014)
+- **Context:** Exposed sawtooth oscillators (even filtered with body formants), bow/breath noise bursts, and overlapping counter-melodies still read slightly electronic and busy when reading.
+- **Decision:** Remove all `sawtooth` waveforms, noise bursts, bass pizzicato, and dense arpeggios. Keep only 3 gentle, heavily warmed layers (~`0.76×` tempo): sparse felt-soft Karplus-Strong harp notes (`3–4` per bar), a pure sine + muted triangle low cello bed (`< 260 Hz`), and short whispered 4-note wooden flute fragments spaced by long calm pauses (`8–14s`), routed through a global `2050 Hz` silk low-pass filter and warm `1.75s` damped room.
+- **Consequences:** Calm, unhurried, non-fatiguing background reading atmosphere with zero buzzy or metallic digital artifacts.
+
+---
+
+## ADR-016: Melancholic Minor Harmony & Pure Legato Playback (Zero Staccato)
+- **Date:** 2026-12-21
+- **Status:** Accepted (refines ADR-015)
+- **Context:** Even softened Karplus-Strong plucks created separated staccato impulses, and major-key progressions in the Lamps/Second/Fourth Ages felt brighter than the user wanted.
+- **Decision:** Remove all plucked attacks from live playback. Revoice all 7 Age scores (`src/audio/scores.ts`) into slow (`42–46 BPM`) melancholic minor/suspended progressions (`Am`, `Em`, `Dm`, `Cm`, quiet farewell `Am7`) with weeping descending motifs. Render every voice with seamless overlapping `sine`/`triangle` swells (`+46%` crossfade) and a single continuous-breath `portamento` glide envelope across each flute/cello phrase, warmed through a `1650 Hz` silk low-pass and `2.8s` damped room.
+- **Consequences:** Seamless, mournful, uninterrupted legato flow tailored for reflective Tolkien reading.
