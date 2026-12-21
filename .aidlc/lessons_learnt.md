@@ -18,3 +18,4 @@ A living log of technical gotchas, performance insights, and environment notes d
 ## Chronicle Redesign (Phase 5)
 - **`import.meta.glob` typing requires `src/vite-env.d.ts`:** Without `/// <reference types="vite/client" />`, strict `tsc --noEmit` fails with `Property 'glob' does not exist on type 'ImportMeta'`.
 - **Inline SVG helper prop spreading:** Spreading `{...stroke}` containing `fill: 'none'` before an explicit `fill={color}` triggers TypeScript `TS2783` (overwritten attribute). Set `fill="none"` once on the root `<svg>` element instead.
+- **Windows `FSWatcher` `EBUSY` crash on newly dropped images:** Dropping freshly saved `.png` files into `src/assets/images/` can trigger Node's `Error: EBUSY: resource busy or locked, watch ...` crash in Vite dev mode. Setting `server.watch` in `vite.config.ts` with `usePolling: true`, `interval: 500`, and `awaitWriteFinish` prevents crashes and hot-reloads new artwork safely.
