@@ -111,6 +111,12 @@ export function ChronicleStage() {
           </div>
           <h2 className="cover-title">{coverSlide.title}</h2>
           <p className="cover-subtitle">{coverSlide.subtitle}</p>
+          <div className="cover-byline" aria-label="Created by Ony and Bawja">
+            <span className="cover-byline-star" aria-hidden="true">✦</span>
+            <span className="cover-byline-prefix">Created by</span>
+            <span className="cover-byline-names">Ony and Bawja</span>
+            <span className="cover-byline-rule" aria-hidden="true" />
+          </div>
           <p className="cover-desc">{coverSlide.description}</p>
 
           <div className="cover-actions">
