@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Arda Chronicles">
+  <defs>
+    <radialGradient id="parchment" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#fbf3e2" />
+      <stop offset="68%" stop-color="#efe1c2" />
+      <stop offset="100%" stop-color="#dcc69a" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8b04c" />
+      <stop offset="50%" stop-color="#b58328" />
+      <stop offset="100%" stop-color="#8c6119" />
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b43536" />
+      <stop offset="100%" stop-color="#7c1d1e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded parchment tile background -->
+  <rect x="0" y="0" width="512" height="512" rx="96" fill="url(#parchment)" />
+
+  <!-- Outer double-rule brass mat frame -->
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="url(#gold)" stroke-width="6" />
+  <rect x="44" y="44" width="424" height="424" rx="60" fill="none" stroke="#9e2a2b" stroke-opacity="0.35" stroke-width="2.5" />
+
+  <!-- Astrolabe / compass ring -->
+  <circle cx="256" cy="256" r="154" fill="none" stroke="url(#gold)" stroke-width="7" />
+  <circle cx="256" cy="256" r="134" fill="none" stroke="#56402c" stroke-opacity="0.35" stroke-width="2.5" stroke-dasharray="6 10" />
+
+  <!-- Cardinal minor rays -->
+  <polygon points="256,256 178,178 214,256" fill="#9c7227" fill-opacity="0.65" />
+  <polygon points="256,256 178,178 256,214" fill="#d8b04c" fill-opacity="0.9" />
+  <polygon points="256,256 334,178 256,214" fill="#9c7227" fill-opacity="0.65" />
+  <polygon points="256,256 334,178 298,256" fill="#d8b04c" fill-opacity="0.9" />
+  <polygon points="256,256 334,334 298,256" fill="#9c7227" fill-opacity="0.65" />
+  <polygon points="256,256 334,334 256,298" fill="#d8b04c" fill-opacity="0.9" />
+  <polygon points="256,256 178,334 256,298" fill="#9c7227" fill-opacity="0.65" />
+  <polygon points="256,256 178,334 214,256" fill="#d8b04c" fill-opacity="0.9" />
+
+  <!-- Four cardinal points (Star of Earendil / Compass Rose) -->
+  <!-- North -->
+  <polygon points="256,76 286,256 256,226" fill="url(#crimson)" />
+  <polygon points="256,76 226,256 256,226" fill="#d94e4e" />
+  <!-- South -->
+  <polygon points="256,436 286,256 256,286" fill="#5e191a" />
+  <polygon points="256,436 226,256 256,286" fill="url(#crimson)" />
+  <!-- East -->
+  <polygon points="436,256 256,226 286,256" fill="url(#gold)" />
+  <polygon points="436,256 256,286 286,256" fill="#704d14" />
+  <!-- West -->
+  <polygon points="76,256 256,226 226,256" fill="#e6c465" />
+  <polygon points="76,256 256,286 226,256" fill="url(#gold)" />
+
+  <!-- Center jewel ring -->
+  <circle cx="256" cy="256" r="24" fill="#fbf3e2" stroke="url(#gold)" stroke-width="5" />
+  <circle cx="256" cy="256" r="10" fill="url(#crimson)" />
+</svg>

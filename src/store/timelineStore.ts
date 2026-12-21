@@ -27,9 +27,18 @@ function getInitialTheme(): ThemeMode {
   return 'light'; // Red Book Illuminated Parchment welcomes first-time readers warmly!
 }
 
+const THEME_COLOR: Record<ThemeMode, string> = {
+  light: '#f2e8d4',
+  dark: '#0b0d14',
+};
+
 function applyThemeToDom(theme: ThemeMode): void {
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = theme;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_COLOR[theme]);
+    }
   }
   if (typeof window !== 'undefined') {
     window.localStorage.setItem('arda-theme', theme);

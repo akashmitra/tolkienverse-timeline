@@ -85,3 +85,16 @@
 - **Status:** Accepted
 - **Context:** Tolkien's history mixes *Before Time*, millennia-long Valian eras (~33,537 and ~14,373 Sun Years), and days-long climaxes in T.A. 3019. Strict proportional scaling clusters the War of the Ring together until zoomed deeply, while equal spacing obscures true era durations.
 - **Decision:** Default to `Grouped` (evenly readable Age bands matching curated `progressRange` values) and provide a compact `Proportional` toggle in `TimeNav` backed by canonical Sun-Year calculations (`9.582×` per V.Y.) in `src/data/timelineScale.ts`.
+
+---
+
+## ADR-011: Lightweight Standard PWA & WebP Artwork Compression
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** The user wanted Arda Chronicles installable as a PWA with standard caching, keeping the existing UI untouched and without requiring full offline reading. The 42 raw PNG illustrations in `src/assets/images/` totaled **374.1 MB** (~8–10 MB each), which is unsuitable for web delivery or service worker caching.
+- **Decision:**
+  1. Convert all 42 illustrations in `src/assets/images/` to WebP (`maxWidth`: `1600px` for `16:9` cover/ages, `1400px` for `4:3` events, `quality: 82`, `effort: 5`), replacing the PNGs in place (**374.1 MB → 11.49 MB**, 96.9% reduction). Original PNGs remain recoverable from git history.
+  2. Configure `vite-plugin-pwa` (`registerType: 'autoUpdate'`, `injectRegister: 'auto'`) with a Red Book compass-rose icon set in `public/` (`favicon.svg`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png`) and `manifest.webmanifest`.
+  3. Precache only the app shell (`**/*.{js,css,html,svg,ttf,woff2}` + PNG icons: 12 entries, `525.30 KiB`) and use standard Workbox runtime caching (`CacheFirst` `arda-artwork` with `maxEntries: 60` / 30d for images; `StaleWhileRevalidate` / `CacheFirst` for Google Fonts).
+  4. Apply invisible standalone polish only: `viewport-fit=cover`, `100dvh` fallbacks, `env(safe-area-inset-*)` padding on `.topbar` and `.timenav-dock`, and dynamic `<meta name="theme-color">` sync (`#f2e8d4` light / `#0b0d14` dark).
+- **Consequences:** Zero visual or UI chrome changes, fast installs (~0.5 MB shell), dramatically smaller builds/downloads, and clean runtime caching of WebP artwork as plates load.
