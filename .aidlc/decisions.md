@@ -98,3 +98,12 @@
   3. Precache only the app shell (`**/*.{js,css,html,svg,ttf,woff2}` + PNG icons: 12 entries, `525.30 KiB`) and use standard Workbox runtime caching (`CacheFirst` `arda-artwork` with `maxEntries: 60` / 30d for images; `StaleWhileRevalidate` / `CacheFirst` for Google Fonts).
   4. Apply invisible standalone polish only: `viewport-fit=cover`, `100dvh` fallbacks, `env(safe-area-inset-*)` padding on `.topbar` and `.timenav-dock`, and dynamic `<meta name="theme-color">` sync (`#f2e8d4` light / `#0b0d14` dark).
 - **Consequences:** Zero visual or UI chrome changes, fast installs (~0.5 MB shell), dramatically smaller builds/downloads, and clean runtime caching of WebP artwork as plates load.
+
+---
+
+## ADR-012: Collapsible TimeNav with Reading-First Default & Roomier Expanded Track
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Keeping the `TimeNav` track permanently open consumed ~`222px` vertically, squeezing plates and prose on laptop/tablet/PWA screens while still leaving the 3 staggered flag lanes tight.
+- **Decision:** Default `isTimeNavOpen` to `false` (showing only the compact toolbar + a `2px` Age-tinted progress hairline at the bottom). Opening via the `Timeline` button or `T` shortcut smoothly expands a taller **`236px`** track (`28px` thumbnails, taller stems/lanes, roomier cards) and reveals scale, filter, and zoom controls. Selecting an event flag keeps the timeline open until manually collapsed.
+- **Consequences:** Unobstructed reading view by default (`calc(100dvh - 122px)` copy column), much clearer chronology navigation when expanded, and predictable browsing without jumpy auto-collapsing.

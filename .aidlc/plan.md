@@ -109,3 +109,4 @@
 - [x] Configure `vite-plugin-pwa` (`registerType: 'autoUpdate'`, app-shell precache of 12 unique entries / `525.30 KiB`, standard `CacheFirst` runtime caching for images and Google Fonts) in `vite.config.ts`.
 - [x] Add `viewport-fit=cover`, `100dvh` fallbacks, `env(safe-area-inset-*)` padding, and dynamic `<meta name="theme-color">` sync (`#f2e8d4` / `#0b0d14`) with zero UI changes.
 - [x] Verify `npm run typecheck`, `npm test` (21/21), `npm run build`, and live preview (`http://localhost:4173/`) checks.
+- [x] Make `TimeNav` collapsible (collapsed by default with `2px` progress hairline, `T` shortcut, expanded `236px` 3-lane track with larger thumbnails/cards, staying open on event click, and dynamic reading-column height); verified `npm run typecheck`, `npm test` (22/22), `npm run build`, and live browser checks.

@@ -1,4 +1,6 @@
 import {
+  ChevronDown,
+  ChevronUp,
   GitBranch,
   Home,
   Image as ImageIcon,
@@ -46,6 +48,7 @@ export function TimeNav() {
   const hoveredEventId = useTimelineStore((s) => s.hoveredEventId);
   const timelineScale = useTimelineStore((s) => s.timelineScale);
   const timeNavZoom = useTimelineStore((s) => s.timeNavZoom);
+  const isTimeNavOpen = useTimelineStore((s) => s.isTimeNavOpen);
   const visibleThreads = useTimelineStore((s) => s.visibleThreads);
   const activeFactionFilter = useTimelineStore((s) => s.activeFactionFilter);
 
@@ -56,6 +59,7 @@ export function TimeNav() {
   const setTimelineScale = useTimelineStore((s) => s.setTimelineScale);
   const adjustTimeNavZoom = useTimelineStore((s) => s.adjustTimeNavZoom);
   const setTimeNavZoom = useTimelineStore((s) => s.setTimeNavZoom);
+  const toggleTimeNav = useTimelineStore((s) => s.toggleTimeNav);
   const toggleThread = useTimelineStore((s) => s.toggleThread);
   const setFactionFilter = useTimelineStore((s) => s.setFactionFilter);
   const clearFilters = useTimelineStore((s) => s.clearFilters);
@@ -88,6 +92,7 @@ export function TimeNav() {
 
   // Smoothly auto-center the active milestone inside the scrollable TimeNav viewport
   useEffect(() => {
+    if (!isTimeNavOpen) return;
     const scroller = scrollerRef.current;
     const track = trackRef.current;
     if (!scroller || !track) return;
@@ -97,7 +102,7 @@ export function TimeNav() {
       left: Math.max(0, nextScrollLeft),
       behavior: 'smooth',
     });
-  }, [playheadPct, timeNavZoom, timelineScale]);
+  }, [playheadPct, timeNavZoom, timelineScale, isTimeNavOpen]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -124,11 +129,45 @@ export function TimeNav() {
 
   const activeFilterCount =
     visibleThreads.length + (activeFactionFilter !== 'all' ? 1 : 0);
+  const activeAgeAccent = AGE_BY_ID[activeAgeId].darkPalette.accentGlow;
 
   return (
-    <section className="timenav-dock" aria-label="Chronology Time Navigator">
+    <section
+      className={`timenav-dock ${isTimeNavOpen ? 'open' : 'collapsed'}`}
+      aria-label="Chronology Time Navigator"
+    >
+      {/* Subtle 2px progress hairline keeping chronology orientation when collapsed */}
+      <div
+        className="timenav-progress-hairline"
+        aria-hidden="true"
+        style={{ ['--hairline-accent' as string]: activeAgeAccent }}
+      >
+        <span
+          className="timenav-progress-fill"
+          style={{ width: `${playheadPct}%` }}
+        />
+        <span
+          className="timenav-progress-dot"
+          style={{ left: `${playheadPct}%` }}
+        />
+      </div>
+
       <div className="timenav-toolbar">
         <div className="timenav-toolbar-left">
+          <button
+            type="button"
+            className={`tn-btn tn-toggle-btn ${isTimeNavOpen ? 'active' : ''}`}
+            onClick={toggleTimeNav}
+            aria-expanded={isTimeNavOpen}
+            aria-controls="timenav-panel"
+            title={isTimeNavOpen ? 'Collapse timeline (T)' : 'Open timeline (T)'}
+          >
+            {isTimeNavOpen ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
+            <span className="tn-toggle-label">
+              {isTimeNavOpen ? 'Hide Timeline' : 'Timeline'}
+            </span>
+          </button>
+
           <button
             type="button"
             className={`tn-btn ${activeSlideId === COVER_SLIDE_ID ? 'active' : ''}`}
@@ -139,37 +178,41 @@ export function TimeNav() {
             <span>Cover</span>
           </button>
 
-          <div className="tn-segmented" role="group" aria-label="Timeline scale">
-            <button
-              type="button"
-              className={`tn-seg-btn ${timelineScale === 'grouped' ? 'active' : ''}`}
-              onClick={() => setTimelineScale('grouped')}
-              title="Evenly spaced milestones grouped by Age (easiest to read)"
-            >
-              Grouped
-            </button>
-            <button
-              type="button"
-              className={`tn-seg-btn ${timelineScale === 'proportional' ? 'active' : ''}`}
-              onClick={() => setTimelineScale('proportional')}
-              title="Proportional Sun-Year duration scale (zoom in for Third Age climax)"
-            >
-              Proportional
-            </button>
-          </div>
+          {isTimeNavOpen && (
+            <>
+              <div className="tn-segmented" role="group" aria-label="Timeline scale">
+                <button
+                  type="button"
+                  className={`tn-seg-btn ${timelineScale === 'grouped' ? 'active' : ''}`}
+                  onClick={() => setTimelineScale('grouped')}
+                  title="Evenly spaced milestones grouped by Age (easiest to read)"
+                >
+                  Grouped
+                </button>
+                <button
+                  type="button"
+                  className={`tn-seg-btn ${timelineScale === 'proportional' ? 'active' : ''}`}
+                  onClick={() => setTimelineScale('proportional')}
+                  title="Proportional Sun-Year duration scale (zoom in for Third Age climax)"
+                >
+                  Proportional
+                </button>
+              </div>
 
-          <button
-            type="button"
-            className={`tn-btn ${filtersOpen ? 'active' : ''}`}
-            onClick={() => setFiltersOpen((v) => !v)}
-            title="Filter by Peoples & toggle Threads of Fate arcs"
-          >
-            <GitBranch size={12} />
-            <span>Threads & Peoples</span>
-            {activeFilterCount > 0 && (
-              <span className="tn-count-badge">{activeFilterCount}</span>
-            )}
-          </button>
+              <button
+                type="button"
+                className={`tn-btn ${filtersOpen ? 'active' : ''}`}
+                onClick={() => setFiltersOpen((v) => !v)}
+                title="Filter by Peoples & toggle Threads of Fate arcs"
+              >
+                <GitBranch size={12} />
+                <span>Threads & Peoples</span>
+                {activeFilterCount > 0 && (
+                  <span className="tn-count-badge">{activeFilterCount}</span>
+                )}
+              </button>
+            </>
+          )}
         </div>
 
         <div className="timenav-toolbar-center">
@@ -197,40 +240,42 @@ export function TimeNav() {
             <span>{artworkCounts.total} / 42</span>
           </span>
 
-          <div className="tn-zoom-group" role="group" aria-label="TimeNav zoom">
-            <button
-              type="button"
-              className="tn-icon-btn"
-              onClick={() => adjustTimeNavZoom(-0.5)}
-              title="Zoom out timeline track"
-              aria-label="Zoom out timeline track"
-            >
-              <Minus size={13} />
-            </button>
-            <span className="tn-zoom-label">{timeNavZoom.toFixed(1)}×</span>
-            <button
-              type="button"
-              className="tn-icon-btn"
-              onClick={() => adjustTimeNavZoom(0.5)}
-              title="Zoom in timeline track"
-              aria-label="Zoom in timeline track"
-            >
-              <Plus size={13} />
-            </button>
-            <button
-              type="button"
-              className="tn-icon-btn"
-              onClick={() => setTimeNavZoom(1)}
-              title="Fit entire chronicle width"
-              aria-label="Fit entire chronicle width"
-            >
-              <RotateCcw size={12} />
-            </button>
-          </div>
+          {isTimeNavOpen && (
+            <div className="tn-zoom-group" role="group" aria-label="TimeNav zoom">
+              <button
+                type="button"
+                className="tn-icon-btn"
+                onClick={() => adjustTimeNavZoom(-0.5)}
+                title="Zoom out timeline track"
+                aria-label="Zoom out timeline track"
+              >
+                <Minus size={13} />
+              </button>
+              <span className="tn-zoom-label">{timeNavZoom.toFixed(1)}×</span>
+              <button
+                type="button"
+                className="tn-icon-btn"
+                onClick={() => adjustTimeNavZoom(0.5)}
+                title="Zoom in timeline track"
+                aria-label="Zoom in timeline track"
+              >
+                <Plus size={13} />
+              </button>
+              <button
+                type="button"
+                className="tn-icon-btn"
+                onClick={() => setTimeNavZoom(1)}
+                title="Fit entire chronicle width"
+                aria-label="Fit entire chronicle width"
+              >
+                <RotateCcw size={12} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {filtersOpen && (
+      {isTimeNavOpen && filtersOpen && (
         <div className="timenav-filter-popover">
           <div className="filter-pop-group">
             <span className="filter-pop-label">
@@ -292,6 +337,11 @@ export function TimeNav() {
         </div>
       )}
 
+      <div
+        id="timenav-panel"
+        className={`timenav-panel ${isTimeNavOpen ? 'open' : ''}`}
+        aria-hidden={!isTimeNavOpen}
+      >
       <div
         ref={scrollerRef}
         className="timenav-scroller"
@@ -424,6 +474,7 @@ export function TimeNav() {
             })}
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

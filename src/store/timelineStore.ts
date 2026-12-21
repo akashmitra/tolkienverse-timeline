@@ -109,6 +109,7 @@ export interface TimelineState {
   theme: ThemeMode;
   timelineScale: TimelineScaleMode;
   timeNavZoom: number;
+  isTimeNavOpen: boolean;
   visibleThreads: string[];
   activeFactionFilter: FactionId | 'all';
   isSearchOpen: boolean;
@@ -128,6 +129,8 @@ export interface TimelineState {
   toggleTimelineScale: () => void;
   setTimeNavZoom: (zoom: number) => void;
   adjustTimeNavZoom: (delta: number) => void;
+  toggleTimeNav: () => void;
+  setTimeNavOpen: (open: boolean) => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
   toggleThread: (threadId: string) => void;
@@ -152,6 +155,7 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
   theme: initialTheme,
   timelineScale: 'grouped',
   timeNavZoom: 2.2,
+  isTimeNavOpen: false,
   visibleThreads: ['silmarils', 'rings-of-power'],
   activeFactionFilter: 'all',
   isSearchOpen: false,
@@ -256,6 +260,10 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 
   adjustTimeNavZoom: (delta) =>
     set({ timeNavZoom: clamp(Number((get().timeNavZoom + delta).toFixed(2)), 1, 6) }),
+
+  toggleTimeNav: () => set({ isTimeNavOpen: !get().isTimeNavOpen }),
+
+  setTimeNavOpen: (open) => set({ isTimeNavOpen: open }),
 
   toggleTheme: () => {
     const next: ThemeMode = get().theme === 'dark' ? 'light' : 'dark';

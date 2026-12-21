@@ -14,6 +14,7 @@ describe('Timeline Zustand Store', () => {
       theme: 'light',
       timelineScale: 'grouped',
       timeNavZoom: 2.2,
+      isTimeNavOpen: false,
     });
   });
 
@@ -117,5 +118,20 @@ describe('Timeline Zustand Store', () => {
     expect(useTimelineStore.getState().showHint).toBe(false);
     store.openHint();
     expect(useTimelineStore.getState().showHint).toBe(true);
+  });
+
+  it('starts TimeNav collapsed and keeps open state when selecting events', () => {
+    const store = useTimelineStore.getState();
+    expect(store.isTimeNavOpen).toBe(false);
+
+    store.toggleTimeNav();
+    expect(useTimelineStore.getState().isTimeNavOpen).toBe(true);
+
+    store.selectEvent('council-of-elrond');
+    expect(useTimelineStore.getState().isTimeNavOpen).toBe(true);
+    expect(useTimelineStore.getState().selectedEventId).toBe('council-of-elrond');
+
+    store.setTimeNavOpen(false);
+    expect(useTimelineStore.getState().isTimeNavOpen).toBe(false);
   });
 });
