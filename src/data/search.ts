@@ -15,7 +15,7 @@ export function searchTimelineEvents(query: string, limit = 14): SearchResult[] 
     return TIMELINE_EVENTS.slice(0, limit).map((event) => ({
       event,
       ageName: AGE_BY_ID[event.ageId].shortName,
-      matchedIn: event.displayDate,
+      matchedIn: event.location,
       score: 1,
     }));
   }
