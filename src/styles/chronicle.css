@@ -45,11 +45,13 @@
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  font-kerning: normal;
   color: var(--accent-primary);
 }
 
@@ -446,12 +448,13 @@
   position: absolute;
   bottom: 10px;
   right: 10px;
-  padding: 3px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 9px;
+  line-height: 1.35;
+  letter-spacing: 0.05em;
+  font-kerning: normal;
   color: var(--text-primary);
   background: var(--bg-panel);
   border: 1px solid var(--border-subtle);
@@ -502,11 +505,13 @@
   position: relative;
   z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(14px, 1.3vw, 19px);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: clamp(12px, 1.05vw, 15px);
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0.03em;
+  font-kerning: normal;
   color: var(--text-primary);
-  max-width: 82%;
+  max-width: 86%;
 }
 
 .placeholder-meta {
@@ -561,10 +566,11 @@
 .cover-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(32px, 3.6vw, 50px);
+  font-size: clamp(24px, 2.75vw, 38px);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: 0.04em;
+  line-height: 1.36;
+  letter-spacing: 0.03em;
+  font-kerning: normal;
   color: var(--text-primary);
 }
 
@@ -603,9 +609,11 @@
   background: var(--accent-primary);
   color: #fffaf0;
   font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  font-kerning: normal;
   cursor: pointer;
   transition: transform 150ms ease, filter 150ms ease;
 }
@@ -671,8 +679,10 @@
 
 .cover-era-name {
   font-family: var(--font-display);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-kerning: normal;
 }
 
 .cover-era-span {
@@ -684,9 +694,11 @@
 .age-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.8vw, 38px);
+  font-size: clamp(20px, 2.15vw, 30px);
   font-weight: 700;
-  line-height: 1.12;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-kerning: normal;
   color: var(--text-primary);
 }
 
@@ -754,9 +766,11 @@
 
 .event-date-headline {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  font-kerning: normal;
   color: var(--accent-primary);
 }
 
@@ -768,9 +782,11 @@
 .event-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(23px, 2.3vw, 32px);
+  font-size: clamp(18px, 1.75vw, 25px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  font-kerning: normal;
   color: var(--text-primary);
 }
 
@@ -794,11 +810,12 @@
 .illuminated-dropcap {
   float: left;
   font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 0.78;
+  font-size: 32px;
+  line-height: 1.16;
   font-weight: 700;
-  padding: 2px 3px 0 0;
-  margin-right: 1px;
+  padding: 0 2px 0 0;
+  margin: 1px 1px 0 0;
+  font-kerning: normal;
   color: var(--accent-primary);
   text-shadow: 0 1px 0 var(--border-subtle);
 }
@@ -1399,8 +1416,10 @@
 
 .tn-band-name {
   font-family: var(--font-display);
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  font-kerning: normal;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1523,8 +1542,10 @@
 
 .search-result-title {
   font-family: var(--font-display);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-kerning: normal;
 }
 
 .search-result-meta {

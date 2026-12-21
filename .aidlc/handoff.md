@@ -13,11 +13,13 @@
 - **Preserved Lore & Audio Features:** Instant search (`Ctrl+K` / `/`), Peoples & Factions filtering, Threads of Fate, Valian ↔ Sun Year converter, and zero-dependency procedural Web Audio soundscape per Age ([src/audio/AmbientEngine.ts](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/audio/AmbientEngine.ts)).
 - **Leaner Codebase:** Removed `src/scene/` and 76 Three.js / R3F / postprocessing packages (previous 3D v1 remains preserved at git commit `e1269ce`).
 
+- **Display Typography (Aniron):** Loaded the Unicode Western **Aniron** font (`Aniron-7BaP.ttf` `400` and `AnironBold-mL9P.ttf` `700`) via `@font-face` in [src/styles/themes.css](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/styles/themes.css) with `'Cinzel', Georgia, serif` fallback for dashes/arrows (`–`, `—`, `→`). Tuned header sizing, `line-height`, `font-kerning: normal`, and `.illuminated-dropcap` float wrapping in [src/styles/chronicle.css](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/styles/chronicle.css) for Aniron's tall capital metrics.
+
 ## Verification Results (Final)
 - `npm run typecheck`: Passed (0 errors).
 - `npm test`: Passed (5 test files, 21/21 tests passing).
-- `npm run build`: Passed (`dist/index.html` 0.82 kB, CSS 28 kB, JS 234 kB / 73 kB gzip).
-- **Live Browser Checks:** Verified on `http://localhost:5173/` with `0` console errors and `0` failed network requests across Cover, Age chapter banner, `Council of Elrond`, Search, `Threads & Peoples` popover, `Grouped` / `Proportional` scale toggle, and both Light Parchment & Dark Obsidian themes. Follow-up polish applied for onboarding toast flow, drop-cap spacing, playhead layering, search row labels, and tablet/narrow-viewport responsiveness.
+- `npm run build`: Passed (`dist/index.html` 0.82 kB, CSS 28.98 kB, JS 237.99 kB / 74.53 kB gzip, bundled `Aniron-7BaP` 117.13 kB & `AnironBold-mL9P` 148.36 kB).
+- **Live Browser Checks:** Verified on `http://localhost:5173/` with `0` console errors and HTTP `200 OK` on both Aniron `.ttf` files across `#cover`, `#age:timeless-halls`, and `#downfall-of-numenor` (both Dark Obsidian and Light Parchment themes). Accented characters (`ë`, `ê`, `ú`), kerning, and 2-line `.illuminated-dropcap` wrapping verified visually.
 
 ## How to Run & Verify
 ```powershell
