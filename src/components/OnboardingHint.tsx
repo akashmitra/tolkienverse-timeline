@@ -13,8 +13,7 @@ export function OnboardingHint() {
       <div className="onboarding-text">
         <strong>Explore the Chronicle:</strong> Use <kbd className="kbd-hint">←</kbd>{' '}
         <kbd className="kbd-hint">→</kbd> or side arrows to turn pages · Drag & zoom the timeline
-        below · Press <kbd className="kbd-hint">Ctrl K</kbd> to search · Drop Gemini plates into{' '}
-        <code>src/assets/images/</code> (see <code>docs/IMAGE_PROMPTS.md</code>)
+        below · Press <kbd className="kbd-hint">Ctrl K</kbd> to search.
       </div>
       <button
         type="button"
