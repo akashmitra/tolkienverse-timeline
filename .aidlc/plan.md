@@ -97,3 +97,16 @@
 - [x] Built classic two-column `ChronicleStage.tsx` (double-rule brass mat frame, corner flourishes, subtle Ken Burns drift, illuminated drop-cap, pull-quotes, Valian ↔ Sun Year converter, causal links, Fate Thread pills, swipe/arrow navigation).
 - [x] Built Knight Lab–style `TimeNav.tsx` (7 color-coded Age bands, 3 staggered flag lanes, active vertical playhead, curved SVG Fate Thread arcs, drag-to-pan, `1×–6×` zoom, `Grouped` / `Proportional` scale toggle backed by `src/data/timelineScale.ts`).
 - [x] Verified `npm run typecheck`, `npm test` (21/21), `npm run build`, and live browser rendering (`0` console errors, `0` failed requests) across Light Parchment and Dark Obsidian themes; fixed onboarding overlap, drop-cap kerning, playhead z-index, search duplicate dates, and tablet breakpoints.
+
+---
+
+## Phase 6 — Lightweight PWA & WebP Artwork Optimization
+**Status:** `done`
+
+### Deliverables
+- [x] Convert all 42 PNG illustrations in `src/assets/images/` to WebP (`374.1 MB` → `11.49 MB`, 96.9% reduction).
+- [x] Create Red Book compass-rose SVG & PNG PWA icons (`public/favicon.svg`, `apple-touch-icon.png`, `pwa-192x192.png`, `pwa-512x512.png`, `pwa-maskable-512x512.png`).
+- [x] Configure `vite-plugin-pwa` (`registerType: 'autoUpdate'`, app-shell precache of 12 unique entries / `525.30 KiB`, standard `CacheFirst` runtime caching for images and Google Fonts) in `vite.config.ts`.
+- [x] Add `viewport-fit=cover`, `100dvh` fallbacks, `env(safe-area-inset-*)` padding, and dynamic `<meta name="theme-color">` sync (`#f2e8d4` / `#0b0d14`) with zero UI changes.
+- [x] Verify `npm run typecheck`, `npm test` (21/21), `npm run build`, and live preview (`http://localhost:4173/`) checks.
+- [x] Make `TimeNav` collapsible (collapsed by default with `2px` progress hairline, `T` shortcut, expanded `236px` 3-lane track with larger thumbnails/cards, staying open on event click, and dynamic reading-column height); verified `npm run typecheck`, `npm test` (22/22), `npm run build`, and live browser checks.

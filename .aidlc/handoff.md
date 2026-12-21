@@ -1,7 +1,7 @@
 # Agent Handoff — Current Project State
 
 **Last Updated:** 2026-12-21  
-**Current Phase:** Phase 5 Complete (Knight Lab TimelineJS × Red Book of Westmarch Redesign)
+**Current Phase:** Phase 6 Complete (Lightweight PWA & WebP Artwork Compression)
 
 ---
 
@@ -14,12 +14,14 @@
 - **Leaner Codebase:** Removed `src/scene/` and 76 Three.js / R3F / postprocessing packages (previous 3D v1 remains preserved at git commit `e1269ce`).
 
 - **Display Typography (Aniron):** Loaded the Unicode Western **Aniron** font (`Aniron-7BaP.ttf` `400` and `AnironBold-mL9P.ttf` `700`) via `@font-face` in [src/styles/themes.css](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/styles/themes.css) with `'Cinzel', Georgia, serif` fallback for dashes/arrows (`–`, `—`, `→`). Tuned header sizing, `line-height`, `font-kerning: normal`, and `.illuminated-dropcap` float wrapping in [src/styles/chronicle.css](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/styles/chronicle.css) for Aniron's tall capital metrics.
+- **Standard PWA & WebP Optimization:** Converted all 42 illustrations in `src/assets/images/` from PNG to WebP (`374.1 MB` → `11.49 MB`, 96.9% reduction; `1600px` wide for cover/ages, `1400px` wide for events, quality `82`), added Red Book compass-rose icons in `public/`, configured `vite-plugin-pwa` (`registerType: 'autoUpdate'`, `12` unique precache entries / `527.88 KiB` app shell, `CacheFirst` runtime caching for images and Google Fonts) in [vite.config.ts](file:///c:/Workspace/akashmitra/tolkienverse-timeline/vite.config.ts), and added `viewport-fit=cover`, `100dvh` fallbacks, `env(safe-area-inset-*)` padding, and dynamic `<meta name="theme-color">` sync (`#f2e8d4` / `#0b0d14`) with zero UI changes.
+- **Collapsible TimeNav (Reading-First Default):** [src/components/TimeNav.tsx](file:///c:/Workspace/akashmitra/tolkienverse-timeline/src/components/TimeNav.tsx) now starts **collapsed by default** (`isTimeNavOpen: false`), showing only the compact bottom toolbar + a `2px` Age-tinted progress hairline along its top edge, reclaiming ~`184px` for the story stage (`max-height: calc(100dvh - 122px)` on reading columns). Toggling via **`Timeline` / `Hide Timeline`** or pressing **`T`** smoothly expands a roomier **`236px`** 3-lane track (larger `28px` thumbnails, taller stems, cleaner Fate Thread arcs) and reveals `Grouped`/`Proportional`, `Threads & Peoples`, and zoom controls. Selecting an event flag keeps the timeline open for effortless comparison.
 
 ## Verification Results (Final)
 - `npm run typecheck`: Passed (0 errors).
-- `npm test`: Passed (5 test files, 21/21 tests passing).
-- `npm run build`: Passed (`dist/index.html` 0.82 kB, CSS 28.98 kB, JS 237.99 kB / 74.53 kB gzip, bundled `Aniron-7BaP` 117.13 kB & `AnironBold-mL9P` 148.36 kB).
-- **Live Browser Checks:** Verified on `http://localhost:5173/` with `0` console errors and HTTP `200 OK` on both Aniron `.ttf` files across `#cover`, `#age:timeless-halls`, and `#downfall-of-numenor` (both Dark Obsidian and Light Parchment themes). Accented characters (`ë`, `ê`, `ú`), kerning, and 2-line `.illuminated-dropcap` wrapping verified visually.
+- `npm test`: Passed (5 test files, 22/22 tests passing).
+- `npm run build`: Passed (`dist/index.html` 1.68 kB, `manifest.webmanifest` 0.69 kB, CSS 30.90 kB, JS 239.37 kB / 74.94 kB gzip, Workbox `dist/sw.js` with 12 precache entries / `527.88 KiB`).
+- **Live Preview Checks (`http://localhost:4173/#council-of-elrond`, 1280×800):** Verified `0` console errors, collapsed default (`aria-expanded="false"`, track & secondary toolbar controls hidden, generous reading room), expanded `236px` 3-lane track (`aria-expanded="true"`), event click (`Coronation of King Elessar` `#crowning-aragorn`) keeping timeline open, and `t` keyboard shortcut collapsing it cleanly. Earlier PWA check also verified HTTP `200 OK` on `/manifest.webmanifest`, `/registerSW.js`, `/sw.js`, all 5 icons, all `.webp` plates, and `<meta name="theme-color">` syncing between `#f2e8d4` and `#0b0d14`.
 
 ## How to Run & Verify
 ```powershell
@@ -30,4 +32,5 @@ npm run build     # Production bundle check
 ```
 
 ## Next Steps
-- Generate Gemini illustrations using [docs/IMAGE_PROMPTS.md](file:///c:/Workspace/akashmitra/tolkienverse-timeline/docs/IMAGE_PROMPTS.md) and drop them into `src/assets/images/cover.png`, `src/assets/images/ages/<id>.png`, and `src/assets/images/events/<id>.png`.
+- Deploy `dist/` over HTTPS to test native install prompts across desktop Chrome/Edge, Android Chrome, and iOS Safari ("Add to Home Screen").
+- Note: Original 374.1 MB PNG plates remain recoverable from git history if ever needed.

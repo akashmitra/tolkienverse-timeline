@@ -14,6 +14,8 @@ export function App() {
   const stepSlide = useTimelineStore((s) => s.stepSlide);
   const goToSlide = useTimelineStore((s) => s.goToSlide);
   const openSearch = useTimelineStore((s) => s.openSearch);
+  const toggleTimeNav = useTimelineStore((s) => s.toggleTimeNav);
+  const isTimeNavOpen = useTimelineStore((s) => s.isTimeNavOpen);
   const activeAgeId = useTimelineStore((s) => s.activeAgeId);
   const audioEnabled = useTimelineStore((s) => s.audioEnabled);
   const audioVolume = useTimelineStore((s) => s.audioVolume);
@@ -62,6 +64,14 @@ export function App() {
       if (e.key === '/') {
         e.preventDefault();
         openSearch();
+      } else if (
+        e.key.toLowerCase() === 't' &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        toggleTimeNav();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         stepSlide(1);
@@ -77,10 +87,13 @@ export function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [stepSlide, openSearch]);
+  }, [stepSlide, openSearch, toggleTimeNav]);
 
   return (
-    <main className="chronicle-shell">
+    <main
+      className="chronicle-shell"
+      data-timenav={isTimeNavOpen ? 'open' : 'closed'}
+    >
       <TopBar />
       <OnboardingHint />
       <ChronicleStage />
