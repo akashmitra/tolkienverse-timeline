@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { AGES, AGE_BY_ID, getAgeForProgress } from '../ages';
 import { EVENT_BY_ID, TIMELINE_EVENTS } from '../events';
 import { FATE_THREADS } from '../threads';
-import { getEventWorldPosition, sampleTimelinePosition } from '../../scene/timelineSpline';
 
 describe('Tolkienverse Lore Dataset Integrity', () => {
   it('defines 7 contiguous Ages spanning 0 to 1', () => {
@@ -56,13 +55,5 @@ describe('Tolkienverse Lore Dataset Integrity', () => {
     expect(getAgeForProgress(0.3).id).toBe('years-of-trees');
     expect(getAgeForProgress(0.5).id).toBe('first-age');
     expect(getAgeForProgress(1).id).toBe('fourth-age');
-  });
-
-  it('lands spline camera focal point accurately on every event monument', () => {
-    for (const ev of TIMELINE_EVENTS) {
-      const expected = getEventWorldPosition(ev);
-      const sampled = sampleTimelinePosition(ev.timelineProgress);
-      expect(sampled.distanceTo(expected)).toBeLessThan(0.05);
-    }
   });
 });

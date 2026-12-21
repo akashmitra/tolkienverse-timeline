@@ -1,8 +1,17 @@
 import { create } from 'zustand';
 import { AGE_BY_ID, getAgeForProgress } from '../data/ages';
 import { EVENT_BY_ID, TIMELINE_EVENTS } from '../data/events';
+import {
+  CHRONICLE_SLIDES,
+  COVER_SLIDE_ID,
+  SLIDE_BY_ID,
+  SLIDE_INDEX_BY_ID,
+  ageSlideId,
+  formatSlideIdToHash,
+  parseHashToSlideId,
+} from '../data/slides';
+import type { TimelineScaleMode } from '../data/timelineScale';
 import type { AgeId, FactionId, ThemeMode } from '../data/types';
-import type { WorldStateMode } from '../data/worldState';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -15,7 +24,7 @@ function getInitialTheme(): ThemeMode {
       return saved;
     }
   }
-  return 'dark';
+  return 'light'; // Red Book Illuminated Parchment welcomes first-time readers warmly!
 }
 
 function applyThemeToDom(theme: ThemeMode): void {
@@ -29,37 +38,89 @@ function applyThemeToDom(theme: ThemeMode): void {
 
 function getInitialHintState(): boolean {
   if (typeof window !== 'undefined') {
-    return window.localStorage.getItem('arda-hint-dismissed') !== '1';
+    return window.localStorage.getItem('arda-chronicle-hint-dismissed') !== '1';
   }
   return true;
 }
 
+function getInitialSlideId(): string {
+  if (typeof window !== 'undefined' && window.location.hash) {
+    const fromHash = parseHashToSlideId(window.location.hash);
+    if (fromHash) return fromHash;
+  }
+  return COVER_SLIDE_ID;
+}
+
+function syncHash(slideId: string): void {
+  if (typeof window === 'undefined') return;
+  const targetHash = formatSlideIdToHash(slideId);
+  if (window.location.hash !== targetHash) {
+    window.history.replaceState(null, '', targetHash);
+  }
+}
+
+function deriveStateForSlide(slideId: string): {
+  activeSlideId: string;
+  activeAgeId: AgeId;
+  selectedEventId: string | null;
+  timelineProgress: number;
+} {
+  const slide = SLIDE_BY_ID[slideId] ?? CHRONICLE_SLIDES[0];
+  if (slide.kind === 'cover') {
+    return {
+      activeSlideId: COVER_SLIDE_ID,
+      activeAgeId: 'timeless-halls',
+      selectedEventId: null,
+      timelineProgress: 0,
+    };
+  }
+  if (slide.kind === 'age') {
+    const firstEv = slide.events[0];
+    return {
+      activeSlideId: slide.id,
+      activeAgeId: slide.ageId,
+      selectedEventId: null,
+      timelineProgress: firstEv ? firstEv.timelineProgress : slide.age.progressRange[0],
+    };
+  }
+  return {
+    activeSlideId: slide.id,
+    activeAgeId: slide.ageId,
+    selectedEventId: slide.event.id,
+    timelineProgress: slide.event.timelineProgress,
+  };
+}
+
 export interface TimelineState {
+  activeSlideId: string;
   timelineProgress: number;
   activeAgeId: AgeId;
   selectedEventId: string | null;
   hoveredEventId: string | null;
   theme: ThemeMode;
-  worldStateMode: WorldStateMode;
+  timelineScale: TimelineScaleMode;
+  timeNavZoom: number;
   visibleThreads: string[];
   activeFactionFilter: FactionId | 'all';
   isSearchOpen: boolean;
   audioEnabled: boolean;
   audioVolume: number;
   showHint: boolean;
-  zoomLevel: number;
-  orbitOffset: { yaw: number; pitch: number };
 
+  goToSlide: (slideId: string) => void;
+  stepSlide: (direction: -1 | 1) => void;
+  goToCover: () => void;
   setProgress: (progress: number) => void;
-  nudgeProgress: (delta: number) => void;
-  jumpToAge: (ageId: AgeId) => void;
+  jumpToAge: (ageId: AgeId, openChapterSlide?: boolean) => void;
   selectEvent: (eventId: string | null) => void;
   stepEvent: (direction: -1 | 1) => void;
   setHoveredEvent: (eventId: string | null) => void;
+  setTimelineScale: (mode: TimelineScaleMode) => void;
+  toggleTimelineScale: () => void;
+  setTimeNavZoom: (zoom: number) => void;
+  adjustTimeNavZoom: (delta: number) => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode) => void;
-  toggleWorldStateMode: () => void;
-  setWorldStateMode: (mode: WorldStateMode) => void;
   toggleThread: (threadId: string) => void;
   setFactionFilter: (faction: FactionId | 'all') => void;
   clearFilters: () => void;
@@ -70,30 +131,46 @@ export interface TimelineState {
   setAudioVolume: (volume: number) => void;
   dismissHint: () => void;
   openHint: () => void;
-  setZoomLevel: (zoom: number) => void;
-  adjustZoom: (delta: number) => void;
-  setOrbitOffset: (yaw: number, pitch: number) => void;
-  resetCameraView: () => void;
 }
 
 const initialTheme = getInitialTheme();
 applyThemeToDom(initialTheme);
+const initialDerived = deriveStateForSlide(getInitialSlideId());
 
 export const useTimelineStore = create<TimelineState>((set, get) => ({
-  timelineProgress: TIMELINE_EVENTS[0].timelineProgress,
-  activeAgeId: TIMELINE_EVENTS[0].ageId,
-  selectedEventId: TIMELINE_EVENTS[0].id,
+  ...initialDerived,
   hoveredEventId: null,
   theme: initialTheme,
-  worldStateMode: 'dynamic',
+  timelineScale: 'grouped',
+  timeNavZoom: 2.2,
   visibleThreads: ['silmarils', 'rings-of-power'],
   activeFactionFilter: 'all',
   isSearchOpen: false,
   audioEnabled: false,
   audioVolume: 0.45,
   showHint: getInitialHintState(),
-  zoomLevel: 26,
-  orbitOffset: { yaw: 0, pitch: 0 },
+
+  goToSlide: (slideId) => {
+    if (!SLIDE_BY_ID[slideId]) return;
+    const derived = deriveStateForSlide(slideId);
+    syncHash(derived.activeSlideId);
+    set(derived);
+  },
+
+  stepSlide: (direction) => {
+    const currentIndex = SLIDE_INDEX_BY_ID[get().activeSlideId] ?? 0;
+    const nextIndex = clamp(currentIndex + direction, 0, CHRONICLE_SLIDES.length - 1);
+    const nextSlide = CHRONICLE_SLIDES[nextIndex];
+    const derived = deriveStateForSlide(nextSlide.id);
+    syncHash(derived.activeSlideId);
+    set(derived);
+  },
+
+  goToCover: () => {
+    const derived = deriveStateForSlide(COVER_SLIDE_ID);
+    syncHash(COVER_SLIDE_ID);
+    set(derived);
+  },
 
   setProgress: (progress) => {
     const clamped = clamp(progress, 0, 1);
@@ -104,27 +181,21 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     });
   },
 
-  nudgeProgress: (delta) => {
-    const next = clamp(get().timelineProgress + delta, 0, 1);
-    const activeAge = getAgeForProgress(next);
-    set({
-      timelineProgress: next,
-      activeAgeId: activeAge.id,
-    });
-  },
-
-  jumpToAge: (ageId) => {
+  jumpToAge: (ageId, openChapterSlide = true) => {
     const age = AGE_BY_ID[ageId];
     if (!age) return;
-    const firstEventInAge = TIMELINE_EVENTS.find((e) => e.ageId === ageId);
-    const targetProgress = firstEventInAge
-      ? firstEventInAge.timelineProgress
-      : (age.progressRange[0] + age.progressRange[1]) / 2;
-    set({
-      timelineProgress: targetProgress,
-      activeAgeId: ageId,
-      selectedEventId: firstEventInAge ? firstEventInAge.id : null,
-    });
+    if (openChapterSlide) {
+      const derived = deriveStateForSlide(ageSlideId(ageId));
+      syncHash(derived.activeSlideId);
+      set(derived);
+      return;
+    }
+    const firstEvent = TIMELINE_EVENTS.find((e) => e.ageId === ageId);
+    if (firstEvent) {
+      const derived = deriveStateForSlide(firstEvent.id);
+      syncHash(derived.activeSlideId);
+      set(derived);
+    }
   },
 
   selectEvent: (eventId) => {
@@ -134,11 +205,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     }
     const ev = EVENT_BY_ID[eventId];
     if (!ev) return;
-    set({
-      selectedEventId: ev.id,
-      timelineProgress: ev.timelineProgress,
-      activeAgeId: ev.ageId,
-    });
+    const derived = deriveStateForSlide(ev.id);
+    syncHash(derived.activeSlideId);
+    set(derived);
   },
 
   stepEvent: (direction) => {
@@ -148,7 +217,6 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
       : -1;
 
     if (currentIndex === -1) {
-      // Pick closest event to current progress
       let bestDist = Infinity;
       TIMELINE_EVENTS.forEach((ev, idx) => {
         const d = Math.abs(ev.timelineProgress - timelineProgress);
@@ -161,14 +229,24 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 
     const nextIndex = clamp(currentIndex + direction, 0, TIMELINE_EVENTS.length - 1);
     const nextEvent = TIMELINE_EVENTS[nextIndex];
-    set({
-      selectedEventId: nextEvent.id,
-      timelineProgress: nextEvent.timelineProgress,
-      activeAgeId: nextEvent.ageId,
-    });
+    const derived = deriveStateForSlide(nextEvent.id);
+    syncHash(derived.activeSlideId);
+    set(derived);
   },
 
   setHoveredEvent: (eventId) => set({ hoveredEventId: eventId }),
+
+  setTimelineScale: (mode) => set({ timelineScale: mode }),
+
+  toggleTimelineScale: () =>
+    set({
+      timelineScale: get().timelineScale === 'grouped' ? 'proportional' : 'grouped',
+    }),
+
+  setTimeNavZoom: (zoom) => set({ timeNavZoom: clamp(zoom, 1, 6) }),
+
+  adjustTimeNavZoom: (delta) =>
+    set({ timeNavZoom: clamp(Number((get().timeNavZoom + delta).toFixed(2)), 1, 6) }),
 
   toggleTheme: () => {
     const next: ThemeMode = get().theme === 'dark' ? 'light' : 'dark';
@@ -180,14 +258,6 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
     applyThemeToDom(theme);
     set({ theme });
   },
-
-  toggleWorldStateMode: () => {
-    const next: WorldStateMode =
-      get().worldStateMode === 'dynamic' ? 'golden-age' : 'dynamic';
-    set({ worldStateMode: next });
-  },
-
-  setWorldStateMode: (mode) => set({ worldStateMode: mode }),
 
   toggleThread: (threadId) => {
     const current = get().visibleThreads;
@@ -215,28 +285,10 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 
   dismissHint: () => {
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem('arda-hint-dismissed', '1');
+      window.localStorage.setItem('arda-chronicle-hint-dismissed', '1');
     }
     set({ showHint: false });
   },
 
   openHint: () => set({ showHint: true }),
-
-  setZoomLevel: (zoom) => set({ zoomLevel: clamp(zoom, 15, 52) }),
-
-  adjustZoom: (delta) => set({ zoomLevel: clamp(get().zoomLevel + delta, 15, 52) }),
-
-  setOrbitOffset: (yaw, pitch) =>
-    set({
-      orbitOffset: {
-        yaw: clamp(yaw, -0.55, 0.55),
-        pitch: clamp(pitch, -0.25, 0.3),
-      },
-    }),
-
-  resetCameraView: () =>
-    set({
-      zoomLevel: 26,
-      orbitOffset: { yaw: 0, pitch: 0 },
-    }),
 }));

@@ -83,3 +83,17 @@
 - [x] Audio toggle + hover/focus volume slider popover in `TopBar.tsx` (respecting browser autoplay policy—starts on user interaction).
 - [x] Dismissible onboarding hint overlay (`src/components/OnboardingHint.tsx`), `?` reopen trigger, responsive tablet/desktop polish (`1440px`, `1280px`, `768px`), and Phase 4 unit tests (`ambientEngine.test.ts`, `timelineStore.test.ts`).
 - [x] Final full-suite verification & documentation wrap-up.
+
+---
+
+## Phase 5 — Knight Lab TimelineJS × Red Book Chronicle Redesign
+**Status:** `done`
+
+### Deliverables
+- [x] Pivoted away from Monument Valley 3D isometric terraces (`src/scene/` and 76 Three.js/R3F/postprocessing packages removed; v1 preserved at commit `e1269ce`).
+- [x] Built unified **42-slide Chronicle Deck** (`1` Cover + `7` Age Chapter Banners + `34` Event Plates) in `src/data/slides.ts` with shareable URL hash deep-linking (`#cover`, `#age:first-age`, `#council-of-elrond`).
+- [x] Created complete **42-scene Gemini image prompt catalog** in `docs/IMAGE_PROMPTS.md` with cohesive Master Style Block, aspect ratios (`16:9` cover/ages, `4:3` events), mood palettes, checkboxes, and zero-code drop-in guide.
+- [x] Added zero-404 Vite `import.meta.glob` artwork loader (`src/data/artwork.ts`) targeting `src/assets/images/` with instant HMR and tailored `ChronicleEmblem` illuminated placeholders.
+- [x] Built classic two-column `ChronicleStage.tsx` (double-rule brass mat frame, corner flourishes, subtle Ken Burns drift, illuminated drop-cap, pull-quotes, Valian ↔ Sun Year converter, causal links, Fate Thread pills, swipe/arrow navigation).
+- [x] Built Knight Lab–style `TimeNav.tsx` (7 color-coded Age bands, 3 staggered flag lanes, active vertical playhead, curved SVG Fate Thread arcs, drag-to-pan, `1×–6×` zoom, `Grouped` / `Proportional` scale toggle backed by `src/data/timelineScale.ts`).
+- [x] Verified `npm run typecheck`, `npm test` (21/21), `npm run build`, and live browser rendering (`0` console errors, `0` failed requests) across Light Parchment and Dark Obsidian themes; fixed onboarding overlap, drop-cap kerning, playhead z-index, search duplicate dates, and tablet breakpoints.

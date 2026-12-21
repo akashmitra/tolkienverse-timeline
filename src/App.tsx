@@ -1,19 +1,18 @@
 import { useEffect } from 'react';
 import { ambientEngine } from './audio/AmbientEngine';
-import { ExplorationBar } from './components/ExplorationBar';
-import { LoreDrawer } from './components/LoreDrawer';
+import { ChronicleStage } from './components/ChronicleStage';
 import { OnboardingHint } from './components/OnboardingHint';
 import { SearchModal } from './components/SearchModal';
-import { TimelineScrubber } from './components/TimelineScrubber';
+import { TimeNav } from './components/TimeNav';
 import { TopBar } from './components/TopBar';
-import { WorldCanvas } from './scene/WorldCanvas';
+import { parseHashToSlideId } from './data/slides';
 import { useTimelineStore } from './store/timelineStore';
 import './styles/themes.css';
-import './styles/hud.css';
+import './styles/chronicle.css';
 
 export function App() {
-  const stepEvent = useTimelineStore((s) => s.stepEvent);
-  const selectEvent = useTimelineStore((s) => s.selectEvent);
+  const stepSlide = useTimelineStore((s) => s.stepSlide);
+  const goToSlide = useTimelineStore((s) => s.goToSlide);
   const openSearch = useTimelineStore((s) => s.openSearch);
   const activeAgeId = useTimelineStore((s) => s.activeAgeId);
   const audioEnabled = useTimelineStore((s) => s.audioEnabled);
@@ -38,6 +37,15 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const handleHashChange = () => {
+      const target = parseHashToSlideId(window.location.hash);
+      if (target) goToSlide(target);
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [goToSlide]);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const inInput =
         e.target instanceof HTMLInputElement ||
@@ -56,30 +64,27 @@ export function App() {
         openSearch();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        stepEvent(1);
+        stepSlide(1);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        stepEvent(-1);
+        stepSlide(-1);
       } else if (e.key === 'Escape') {
         const { isSearchOpen, closeSearch, showHint, dismissHint } =
           useTimelineStore.getState();
         if (isSearchOpen) closeSearch();
         else if (showHint) dismissHint();
-        else selectEvent(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [stepEvent, selectEvent, openSearch]);
+  }, [stepSlide, openSearch]);
 
   return (
-    <main className="hud-root">
-      <WorldCanvas />
+    <main className="chronicle-shell">
       <TopBar />
-      <ExplorationBar />
-      <LoreDrawer />
       <OnboardingHint />
-      <TimelineScrubber />
+      <ChronicleStage />
+      <TimeNav />
       <SearchModal />
     </main>
   );
