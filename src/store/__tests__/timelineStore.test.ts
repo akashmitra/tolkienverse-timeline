@@ -1,18 +1,55 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TIMELINE_EVENTS } from '../../data/events';
+import { CHRONICLE_SLIDES, COVER_SLIDE_ID, ageSlideId } from '../../data/slides';
 import { useTimelineStore } from '../timelineStore';
 
 describe('Timeline Zustand Store', () => {
   beforeEach(() => {
     useTimelineStore.setState({
-      timelineProgress: TIMELINE_EVENTS[0].timelineProgress,
-      activeAgeId: TIMELINE_EVENTS[0].ageId,
-      selectedEventId: TIMELINE_EVENTS[0].id,
+      activeSlideId: COVER_SLIDE_ID,
+      timelineProgress: 0,
+      activeAgeId: 'timeless-halls',
+      selectedEventId: null,
       hoveredEventId: null,
-      theme: 'dark',
-      zoomLevel: 26,
-      orbitOffset: { yaw: 0, pitch: 0 },
+      theme: 'light',
+      timelineScale: 'grouped',
+      timeNavZoom: 2.2,
     });
+  });
+
+  it('steps forward and backward through the full 42-slide deck', () => {
+    const store = useTimelineStore.getState();
+    store.stepSlide(1);
+    expect(useTimelineStore.getState().activeSlideId).toBe(ageSlideId('timeless-halls'));
+
+    store.stepSlide(1);
+    expect(useTimelineStore.getState().activeSlideId).toBe(TIMELINE_EVENTS[0].id);
+    expect(useTimelineStore.getState().selectedEventId).toBe(TIMELINE_EVENTS[0].id);
+
+    store.stepSlide(-1);
+    store.stepSlide(-1);
+    expect(useTimelineStore.getState().activeSlideId).toBe(COVER_SLIDE_ID);
+    // Clamps at cover
+    store.stepSlide(-1);
+    expect(useTimelineStore.getState().activeSlideId).toBe(COVER_SLIDE_ID);
+
+    // Jump to end and verify clamp
+    store.goToSlide(CHRONICLE_SLIDES[CHRONICLE_SLIDES.length - 1].id);
+    store.stepSlide(1);
+    expect(useTimelineStore.getState().activeSlideId).toBe(
+      CHRONICLE_SLIDES[CHRONICLE_SLIDES.length - 1].id,
+    );
+  });
+
+  it('jumps to an Age chapter slide or its opening milestone', () => {
+    useTimelineStore.getState().jumpToAge('second-age', true);
+    expect(useTimelineStore.getState().activeSlideId).toBe(ageSlideId('second-age'));
+    expect(useTimelineStore.getState().activeAgeId).toBe('second-age');
+    expect(useTimelineStore.getState().selectedEventId).toBeNull();
+
+    useTimelineStore.getState().jumpToAge('second-age', false);
+    expect(useTimelineStore.getState().selectedEventId).toBe('founding-of-numenor');
+    expect(useTimelineStore.getState().activeSlideId).toBe('founding-of-numenor');
   });
 
   it('clamps progress and updates activeAgeId automatically', () => {
@@ -26,38 +63,23 @@ describe('Timeline Zustand Store', () => {
     expect(useTimelineStore.getState().activeAgeId).toBe('timeless-halls');
   });
 
-  it('jumps to an Age and selects its opening milestone', () => {
-    useTimelineStore.getState().jumpToAge('second-age');
-    const state = useTimelineStore.getState();
-    expect(state.activeAgeId).toBe('second-age');
-    expect(state.selectedEventId).toBe('founding-of-numenor');
-  });
-
-  it('steps forward and backward through milestones cleanly', () => {
-    const store = useTimelineStore.getState();
-    store.stepEvent(1);
-    expect(useTimelineStore.getState().selectedEventId).toBe(TIMELINE_EVENTS[1].id);
-    store.stepEvent(-1);
-    expect(useTimelineStore.getState().selectedEventId).toBe(TIMELINE_EVENTS[0].id);
-    // Clamps at start
-    store.stepEvent(-1);
-    expect(useTimelineStore.getState().selectedEventId).toBe(TIMELINE_EVENTS[0].id);
-  });
-
-  it('toggles between dark (Obsidian) and light (Parchment) themes', () => {
-    expect(useTimelineStore.getState().theme).toBe('dark');
-    useTimelineStore.getState().toggleTheme();
+  it('toggles between light (Parchment) and dark (Obsidian) themes', () => {
     expect(useTimelineStore.getState().theme).toBe('light');
     useTimelineStore.getState().toggleTheme();
     expect(useTimelineStore.getState().theme).toBe('dark');
+    useTimelineStore.getState().toggleTheme();
+    expect(useTimelineStore.getState().theme).toBe('light');
   });
 
-  it('toggles worldStateMode between dynamic and golden-age', () => {
-    expect(useTimelineStore.getState().worldStateMode).toBe('dynamic');
-    useTimelineStore.getState().toggleWorldStateMode();
-    expect(useTimelineStore.getState().worldStateMode).toBe('golden-age');
-    useTimelineStore.getState().toggleWorldStateMode();
-    expect(useTimelineStore.getState().worldStateMode).toBe('dynamic');
+  it('toggles timeline scale mode and clamps TimeNav zoom', () => {
+    const store = useTimelineStore.getState();
+    expect(store.timelineScale).toBe('grouped');
+    store.toggleTimelineScale();
+    expect(useTimelineStore.getState().timelineScale).toBe('proportional');
+    store.setTimeNavZoom(12);
+    expect(useTimelineStore.getState().timeNavZoom).toBe(6);
+    store.adjustTimeNavZoom(-10);
+    expect(useTimelineStore.getState().timeNavZoom).toBe(1);
   });
 
   it('manages Threads of Fate, faction filters, and search modal state', () => {

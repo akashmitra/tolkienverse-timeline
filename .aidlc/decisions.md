@@ -57,3 +57,31 @@
 - **Status:** Accepted
 - **Context:** Ambient audio enriches each Age's atmosphere without bundling multi-megabyte MP3 assets or hitting network/licensing friction.
 - **Decision:** Synthesize harmonic pad oscillators, filtered wind/sea noise buffers, and periodic chime scales natively via `AudioContext` in `src/audio/AmbientEngine.ts`, strictly initialized on explicit user toggle to satisfy browser autoplay policies.
+
+---
+
+## ADR-008: Pivot from 3D Isometric Terraces to Knight Lab TimelineJS Horizontal Chronicle
+- **Date:** 2026-12-21
+- **Status:** Accepted (supersedes ADR-001, ADR-002, ADR-003)
+- **Context:** The Monument Valley 3D isometric terrace layout looked striking but became visually difficult to interpret chronologically. The user requested a clear, story-forward horizontal timeline modeled on Knight Lab's TimelineJS with stronger Tolkien/Red Book flavor and custom Gemini-generated illustrations.
+- **Decision:** Replace the Three.js / R3F 3D scene (`src/scene/`) and its 76 packages with a crisp two-band horizontal React chronicle:
+  1. **Upper Story Stage (`ChronicleStage.tsx`):** Cover + 7 Age chapter banners + 34 two-column event plates (42 slides total), featuring double-rule brass mat frames, illuminated drop-caps, pull-quotes, Valian converter, causal jumps, and subtle Age-tinted ambient glow.
+  2. **Lower TimeNav Strip (`TimeNav.tsx`):** Horizontal scrollable/zoomable axis with 7 color-coded Age bands, 3 staggered flag lanes, active vertical playhead, and curved SVG Threads of Fate arcs.
+- **Consequences:** Vastly improved readability and chronology comprehension, dramatically smaller bundle, zero WebGL overhead, and an effortless plate-by-plate artwork pipeline. Old 3D v1 remains preserved in git history (`e1269ce`).
+
+---
+
+## ADR-009: Zero-404 Drop-In Artwork Pipeline (`import.meta.glob`)
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** The user plans to generate all 42 illustrations manually one by one in Gemini and drop them into the repo over time. Runtime `fetch`/`onError` probing against `public/` produces noisy 404 console errors for ungenerated images.
+- **Decision:** Store user-generated plates in `src/assets/images/` (`cover.*`, `ages/<id>.*`, `events/<id>.*`) and resolve them via Vite's eager `import.meta.glob` in `src/data/artwork.ts`, displaying a tailored illuminated SVG emblem placeholder card with the exact expected file path until each image arrives.
+- **Consequences:** Zero 404 console errors, instant HMR updates when a file is dropped in, automatic support for `.png`/`.jpg`/`.jpeg`/`.webp`, and automatic thumbnail rendering on the TimeNav track.
+
+---
+
+## ADR-010: Dual Grouped / Proportional TimeNav Scale
+- **Date:** 2026-12-21
+- **Status:** Accepted
+- **Context:** Tolkien's history mixes *Before Time*, millennia-long Valian eras (~33,537 and ~14,373 Sun Years), and days-long climaxes in T.A. 3019. Strict proportional scaling clusters the War of the Ring together until zoomed deeply, while equal spacing obscures true era durations.
+- **Decision:** Default to `Grouped` (evenly readable Age bands matching curated `progressRange` values) and provide a compact `Proportional` toggle in `TimeNav` backed by canonical Sun-Year calculations (`9.582×` per V.Y.) in `src/data/timelineScale.ts`.

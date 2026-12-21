@@ -14,3 +14,7 @@ A living log of technical gotchas, performance insights, and environment notes d
 - **Initialize `<Canvas orthographic>` directly when pairing with `<EffectComposer>`:** Mounting `<OrthographicCamera makeDefault>` inside a default `<Canvas>` (which starts as `PerspectiveCamera`) caused `@react-three/postprocessing`'s `EffectComposer` to bind the initial perspective camera on frame 0, leaving the initial Timeless Halls view blank on load until a re-render occurred. Passing `orthographic` and `camera={{ ... }}` directly on `<Canvas>` fixes frame-0 rendering cleanly.
 - **Drawer-aware camera framing:** When `LoreDrawer` is open on the right (`390px` wide on desktop), shifting the camera focal point `+3.8` units along `screenRight` keeps eastern landmarks (like Barad-dûr and Mount Doom) comfortably centered in the unobstructed viewport.
 - **Data-integrity tests catch lore graph typos early:** Automated Vitest validation of `causedBy`, `leadsTo`, `threadIds`, and spline-to-monument convergence immediately caught an invalid causal reference (`spring-of-lamps` vs `spring-of-arda`) before runtime.
+
+## Chronicle Redesign (Phase 5)
+- **`import.meta.glob` typing requires `src/vite-env.d.ts`:** Without `/// <reference types="vite/client" />`, strict `tsc --noEmit` fails with `Property 'glob' does not exist on type 'ImportMeta'`.
+- **Inline SVG helper prop spreading:** Spreading `{...stroke}` containing `fill: 'none'` before an explicit `fill={color}` triggers TypeScript `TS2783` (overwritten attribute). Set `fill="none"` once on the root `<svg>` element instead.
